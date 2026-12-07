@@ -292,6 +292,8 @@ const NIVELES = {
 // Un solo modo para todo (escenario, salón, aula): se guía por dos palabras seguidas de la letra.
 NIVELES.unico = {nombre:"Único", paso1:.45, paso2:.8, minInicio:1, unaPalabra:6, retomarPalabras:3, retomar:.8, laxo:true, anclas:true, enOrden:true};
 let nivel = NIVELES.unico;
+// Palabras de relleno que se dicen o se cantan en cualquier lado: no sirven para ubicarse.
+const RELLENO = new Set("como todo toda todos todas pero para cuando donde esta este esto eso esa ese bien mira dale vamos bueno ahora aqui alli entonces siempre nunca tambien porque desde hasta sobre entre tengo tiene hace hacer quiero cada otro otra mismo muy mas".split(" "));
 const _simCache = new Map();
 // Cómo suena la palabra en castellano rioplatense: b/v, s/z/c, y/ll, h muda, etc.
 // Así "vos" y "bos", "caza" y "casa", "llorar" y "yorar" se toman como la misma palabra.
@@ -1818,6 +1820,60 @@ const Oido = {
     }
     return -1;
   },
+  // Con mucho ruido o el micrófono lejos, el teléfono entiende palabras sueltas y salteadas.
+  // Se juntan esas pistas: cada palabra oída que es propia de un verso que viene (y no del que
+  // se está cantando) suma, y pesa más cuanto menos se repite en la canción. Va de a un verso y
+  // siempre al más cercano, así nunca saltea partes ni se va a un estribillo de más abajo.
+  pesos(){
+    if (this._pesosDe === versos) return this._pesos;
+    const df = new Map();
+    versos.forEach(v=>{ new Set(v.clave.map(fon)).forEach(f=>df.set(f, (df.get(f)||0) + 1)); });
+    const N = versos.length;
+    this._pesos = versos.map(v=>v.clave.map(w=>(w.length >= 5 ? 1.2 : 1) * Math.log(1 + N / (df.get(fon(w)) || 1))));
+    this._pesosDe = versos; return this._pesos;
+  },
+  // Alinea en orden lo oído con la letra que viene (del verso actual hasta unos 10 más abajo):
+  // aunque falten muchas palabras, las que sí se oyeron tienen que caer en el orden de la canción.
+  // El lugar de la última palabra alineada dice por dónde va. Solo mira hacia adelante y,
+  // ante dos lugares posibles (un estribillo que se repite), se queda con el más cercano.
+  porEvidencia(cola){
+    cola = cola.slice(-20);
+    // Solo palabras con cuerpo (4 letras o más y que no sean de relleno): "que", "como", "todo" no guían.
+    const util = w=>w.length >= 4 && !RELLENO.has(w);
+    const h = []; cola.forEach((w,i)=>{ if (util(w)) h.push(i); });
+    if (h.length < 2) return null;
+    const pesos = this.pesos(), st = [];
+    const desde = Math.max(0, actual), hasta = Math.min(versos.length - 1, actual + 10);
+    for (let g = desde; g <= hasta; g++) versos[g].clave.forEach((w,k)=>{ if (util(w)) st.push({w, g, p: pesos[g][k]}); });
+    const m = h.length, n = st.length; if (!n) return null;
+    // dp[i][j]: mejor alineación de las primeras i palabras oídas con las primeras j de la letra.
+    const dp = Array.from({length: m+1}, ()=>new Float32Array(n+1));
+    for (let i=1;i<=m;i++) for (let j=1;j<=n;j++){
+      let v = Math.max(dp[i-1][j], dp[i][j-1]);
+      const s2 = sim(st[j-1].w, cola[h[i-1]]);
+      if (s2 >= .8) v = Math.max(v, dp[i-1][j-1] + st[j-1].p * s2);
+      dp[i][j] = v;
+    }
+    const best = dp[m][n]; if (best <= 0) return null;
+    // El final más cercano con la misma alineación.
+    let j = 1; while (j < n && dp[m][j] < best - 1e-6) j++;
+    // Se recorre hacia atrás para saber qué palabras quedaron alineadas y dónde.
+    let i = m, jj = j, ultOida = -1, adelante = 0; const versosHit = new Set();
+    while (i > 0 && jj > 0){
+      const s2 = sim(st[jj-1].w, cola[h[i-1]]);
+      if (s2 >= .8 && Math.abs(dp[i][jj] - (dp[i-1][jj-1] + st[jj-1].p * s2)) < 1e-4){
+        if (ultOida < 0) ultOida = h[i-1];
+        if (st[jj-1].g > actual){ adelante++; versosHit.add(st[jj-1].g); }
+        i--; jj--;
+      } else if (dp[i-1][jj] >= dp[i][jj-1]) i--; else jj--;
+    }
+    const g = st[j-1].g;
+    if (g <= actual) return null;
+    const lejos = g - actual;
+    if (adelante < (lejos === 1 ? 2 : 3)) return null;
+    if (lejos > 2 && versosHit.size < 2) return null;
+    return {g, resto: cola.length - 1 - ultOida};
+  },
   // Si el verso elegido más abajo está repetido más arriba (estribillo que aparece en el medio y al final),
   // se queda con la vez más cercana hacia adelante: la canción se sigue en el orden en que se canta.
   copiaCercana(g){
@@ -1883,6 +1939,15 @@ const Oido = {
     let via = mejor >= 0 ? "en orden" : "";
     if (mejor < 0){ mejor = this.porPares(cola); if (mejor >= 0) via = "dos palabras"; }
     if (mejor < 0 && nivel.anclas){ mejor = this.porAnclas(cola); if (mejor >= 0) via = "palabra clave"; }
+    if (mejor < 0){
+      const ev = this.porEvidencia(todas.slice(Math.min(this.corte, todas.length)));
+      if (ev){
+        actual = ev.g; this.corte = todas.length - ev.resto; this.ultMov = Date.now(); this.avisarOtro(); pintar();
+        // Si ya se oyó parte del verso que sigue, se revisa enseguida (para alcanzar al que canta).
+        if (ev.resto >= 2 && (this._prof = (this._prof||0) + 1) <= 3){ this.evaluar(); }
+        this._prof = 0; return;
+      }
+    }
     if (mejor < 0) via = "retomó";
     // Retomar: si ya se escucharon varias palabras que no son el verso que sigue
     // (habló, cantó otro, cambió la letra, terminó y volvió al estribillo), busca dónde se retomó.
@@ -2094,7 +2159,8 @@ const Mic = {
   // Prendido de fábrica. Si el reconocedor del teléfono todavía no se bajó (unos 40 MB), espera a tener wifi.
   dobleActivo(){
     const c = navigator.connection, celular = c && (c.type === "cellular" || c.saveData);
-    return Ajustes.doble && !this.usaLocal() && !this.dobleFalla && (ls.get("atril.voskListo", false) || !celular);
+    // En iPhone no: el iPhone no deja usar el micrófono para dos cosas a la vez y bajaría 34 MB con datos.
+    return Ajustes.doble && !esIPhone && !this.usaLocal() && !this.dobleFalla && (ls.get("atril.voskListo", false) || !celular);
   },
   // Prende el reconocedor del teléfono al lado del de Google y, a los 12 segundos, revisa que anden los dos.
   async arrancarSegundo(){
@@ -2242,6 +2308,15 @@ const Mic = {
         if (c.includes("not_granted")){ this.quiere=false; clearInterval(this.guardia); this.ui(); sinMic(); }
         else if (desdeGuardia) $("#retomar").classList.add("on");
       });
+      return;
+    }
+    if (esIPhone && !this._avisoIOS){
+      // En el iPhone, abierta desde el ícono de inicio, Apple no da el reconocimiento de voz (en Safari sí).
+      this._avisoIOS = true; this.quiere = false; clearInterval(this.guardia); this.ui();
+      modal(`<p>En el iPhone, la escucha funciona abriendo el Atril desde <b>Safari</b> (desde el ícono de inicio, Apple no la permite).</p>
+        <p class="ayuda">Abrí Safari, entrá a <b>ezequieldeluisclases.github.io/atril-de-letras</b> y tocá Escuchar. Tus canciones están en las dos si iniciaste sesión con Google.</p>
+        <p class="ayuda">También puedo usar el reconocedor del teléfono, que anda sin internet pero entiende menos al cantar (se baja una sola vez, unos 34 MB).</p>
+        <div class="fila"><button data-r="vosk">Usar el del teléfono</button><button data-r="ok" class="pri">Entendido</button></div>`, r=>{ if (r==="vosk") this.arrancar(); });
       return;
     }
     if (!this.localFalla){ this.modoLocal = true; this.encenderLocal(); return; }
@@ -2393,8 +2468,8 @@ function mostrarInstalar(){
     // En iPhone no hay botón de instalar: se agrega a la pantalla de inicio desde Safari.
     const esSafari = /Safari\//.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|WhatsApp/i.test(navigator.userAgent);
     $("#instalarTxt").textContent = esSafari
-      ? "Tocá el botón Compartir de Safari (el cuadrado con la flecha hacia arriba), bajá y elegí «Agregar a pantalla de inicio» → «Agregar»."
-      : "Abrí este enlace en Safari (no dentro de WhatsApp): tocá los tres puntitos o el ícono de la brújula y elegí «Abrir en Safari». Ahí vas a poder agregarla a la pantalla de inicio.";
+      ? "En iPhone usá el Atril desde Safari: ahí funciona la escucha. Para tenerlo a mano, tocá Compartir (el cuadrado con la flecha) y elegí «Agregar a favoritos»."
+      : "Abrí este enlace en Safari (no dentro de WhatsApp): tocá los tres puntitos o el ícono de la brújula y elegí «Abrir en Safari». En iPhone, la escucha funciona desde Safari.";
     $("#btnInstalar").style.display = "none";
     $("#instalar").classList.add("on");
     return;
@@ -2424,7 +2499,7 @@ setTimeout(mostrarInstalar, 1500);
 // Compartir la app con amigos (WhatsApp u otra)
 const URL_APP = "https://ezequieldeluisclases.github.io/atril-de-letras/";
 $("#btnCompartirApp").onclick = async ()=>{
-  const texto = "Te paso el Atril de letras: muestra la letra y los acordes y te va siguiendo mientras cantás. Abrí el enlace fuera de WhatsApp: en Android, con Chrome, y tocá «Instalar»; en iPhone, con Safari, tocá Compartir y «Agregar a pantalla de inicio». Creado por Ezequiel de Luis.";
+  const texto = "Te paso el Atril de letras: muestra la letra y los acordes y te va siguiendo mientras cantás. Abrí el enlace fuera de WhatsApp: en Android, con Chrome, y tocá «Instalar»; en iPhone, usalo desde Safari (ahí funciona la escucha). Creado por Ezequiel de Luis.";
   if (navigator.share){
     try{ await navigator.share({title:"Atril de letras", text:texto, url:URL_APP}); return; }
     catch(e){ if (e && e.name==="AbortError") return; }
