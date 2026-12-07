@@ -1630,13 +1630,22 @@ const Local = {
     }
     return JSON.stringify([...pal, ...lineas.slice(0, 60), "[unk]"]);
   },
+  // El reconocedor del teléfono "inventa" palabras con la guitarra o la banda sola.
+  // Solo se toma como que se está cantando cuando oye palabras de la letra (4 letras o más).
+  textosLetra:0, ultLetra:0,
+  esLetra(t){
+    if (!versos.length) return false;
+    const w = norm(t).filter(x=>x.length >= 4 && !RELLENO.has(x)); if (!w.length) return false;
+    if (this._letraDe !== versos){ this._letra = [...new Set(versos.flatMap(v=>v.clave.filter(x=>x.length >= 4)))]; this._letraDe = versos; }
+    return w.some(x=>this._letra.some(y=>sim(x,y) >= .85));
+  },
   armarReconocedor(){
     if (!this.modelo || !this.ac) return;
     if (this.rec){ try{ this.rec.remove(); }catch(e){} this.rec = null; }
     // Escucha todo el castellano: la app después compara con la letra (con gramática cerrada, al cantar respondía casi todo "no sé").
     const r = new this.modelo.KaldiRecognizer(this.ac.sampleRate);
-    r.on("result", m=>{ const t = m && m.result && m.result.text; if (Mic.usaLocal()) Mic.ultimo = Date.now(); if (t && t.replace(/\[unk\]/g,"").trim()){ Local.textos++; Local.destino().final(t.replace(/\[unk\]/g," ")); } });
-    r.on("partialresult", m=>{ const t = m && m.result && m.result.partial; if (t){ if (Mic.usaLocal()) Mic.ultimo = Date.now(); Local.destino().parcialTxt(t.replace(/\[unk\]/g," ")); } });
+    r.on("result", m=>{ const t = m && m.result && m.result.text; if (Mic.usaLocal()) Mic.ultimo = Date.now(); if (t && t.replace(/\[unk\]/g,"").trim()){ Local.textos++; if (Local.esLetra(t)){ Local.textosLetra++; Local.ultLetra = Date.now(); } Local.destino().final(t.replace(/\[unk\]/g," ")); } });
+    r.on("partialresult", m=>{ const t = m && m.result && m.result.partial; if (t){ if (Mic.usaLocal()) Mic.ultimo = Date.now(); if (Local.esLetra(t)) Local.ultLetra = Date.now(); Local.destino().parcialTxt(t.replace(/\[unk\]/g," ")); } });
     this.rec = r;
   },
   // El audio se prepara en el mismo toque del botón: si no, el teléfono lo deja en pausa.
@@ -2086,7 +2095,8 @@ const Mic = {
       }
       const quieto = Date.now() - this.ultimo;
       // Con doble oído se sabe si entra sonido fuerte: si hay sonido y Google no manda nada, se trabó.
-      if (this.rec && this.segundo && Date.now() - (Local.ultFuerte||0) < 2500 && quieto > 4500 && Date.now() - this.ultReinicio > 6000){
+      // Solo si el del teléfono está oyendo palabras de la letra (no un solo de guitarra o la banda sola).
+      if (this.rec && this.segundo && Date.now() - (Local.ultLetra||0) < 3000 && quieto > 4500 && Date.now() - this.ultReinicio > 6000){
         this.reiniciar("Google callado con sonido"); return; }
       // No se reinicia seguido: cada reinicio deja un hueco en el que no escucha.
       const reciente = Date.now() - this.ultReinicio < 10000;
@@ -2170,7 +2180,7 @@ const Mic = {
       await Local.cargar();
       if (!this.quiere || !this.dobleActivo()) return;
       Local.soltar(); OidoB.reiniciar(); await Local.escuchar();
-      this.segundo = true; Local.textos = 0; this.textosG = 0; this._revisiones = 0; RegMic.anotar("teléfono escucha (doble oído)");
+      this.segundo = true; Local.textos = 0; Local.textosLetra = 0; this.textosG = 0; this._revisiones = 0; RegMic.anotar("teléfono escucha (doble oído)");
       avisoLocal("Doble oído: escuchando con Google y con el teléfono.");
       clearTimeout(this._revisar2);
       this._revisar2 = setTimeout(()=>this.revisarDoble(), 12000);
@@ -2182,7 +2192,9 @@ const Mic = {
   },
   revisarDoble(){
     if (!this.quiere || !this.segundo) return;
-    const g = this.textosG, t = Local.textos, sonido = Local.conSonido;
+    // Para decidir que Google dejó de escuchar se cuentan solo las veces que el teléfono oyó palabras
+    // de la letra: con la banda tocando una intro, el del teléfono "entiende" palabras que nadie cantó.
+    const g = this.textosG, t = Local.textosLetra, sonido = Local.conSonido;
     if (!sonido){ this.cortarSegundo("el segundo micrófono no recibe sonido en este teléfono"); return; }
     if (g === 0 && t > 0 && this.vivo){
       // Google está prendido pero todavía no entendió nada (quizás no empezó a cantar): se revisa de nuevo.
