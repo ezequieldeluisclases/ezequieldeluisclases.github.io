@@ -660,6 +660,39 @@ async function cambiarOrden(modo){
 // Cada canción guarda en qué carpetas está y en qué lugar: {"Peña del sábado": 2}. Así viajan solas
 // con la canción (y con la cuenta de Google) y una canción puede estar en varias carpetas.
 let carpetaSel = ls.get("atril.carpetaSel", "");
+// Carpetas listas para cargar (las prepara Ezequiel en /carpetas/). Aparecen en la fila con ⬇.
+let compartidas = [];
+async function buscarCompartidas(){
+  try{ const r = await fetch("./carpetas/indice.json", {cache:"no-store"}); if (r.ok){ compartidas = await r.json(); pintarCarpetas(); } }catch(e){}
+}
+async function cargarCarpetaCompartida(id, preguntar){
+  let d;
+  try{ const r = await fetch("./carpetas/" + encodeURIComponent(id) + ".json", {cache:"no-store"}); if (!r.ok) throw 0; d = await r.json(); }
+  catch(e){ modal('<p>No pude traer esa carpeta. Revisá que tengas internet y probá de nuevo.</p><div class="fila"><button data-r="ok" class="pri">Entendido</button></div>'); return; }
+  const nombre = d.carpeta, lista = d.canciones || [];
+  const hacer = async ()=>{
+    let nuevas = 0; let max = Store.songs.reduce((m,x)=>Math.max(m, x.orden||0), -1);
+    for (let i=0;i<lista.length;i++){
+      const c = lista[i];
+      const ya = Store.songs.find(x=>x.id===c.id) || Store.songs.find(x=>x.letra===c.letra);
+      let s;
+      if (ya) s = {...ya, carpetas:{...(ya.carpetas||{}), [nombre]: i}};
+      else { s = {id: c.id || uid(), titulo: c.titulo||"Sin título", artista: c.artista||"", letra: c.letra, tono: 0, orden: ++max, carpetas:{[nombre]: i}}; nuevas++; }
+      await Store.guardar(s);
+    }
+    ls.set("atril.carpetasVacias", ls.get("atril.carpetasVacias", []).filter(x=>x !== nombre));
+    carpetaSel = nombre; ls.set("atril.carpetaSel", nombre); pintarLista();
+    avisar("Carpeta «" + nombre + "» cargada: " + lista.length + " canciones.");
+  };
+  if (preguntar === false){ await hacer(); return; }
+  modal(`<p>Carpeta <b>${esc(nombre)}</b> con ${lista.length} canciones.</p><p class="ayuda">¿La cargás en tu Atril? No borra nada de lo que ya tenés.</p>
+    <div class="fila"><button data-r="no">No</button><button class="pri" data-r="si">Cargar</button></div>`, async r=>{ if (r==="si") await hacer(); });
+}
+async function recibirCarpeta(){
+  const m = location.hash.match(/^#carpeta=([A-Za-z0-9_-]+)/); if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  await cargarCarpetaCompartida(m[1]);
+}
 let vistaIds = [];
 function nombresCarpetas(){
   const n = new Set(ls.get("atril.carpetasVacias", []));
@@ -678,13 +711,15 @@ function pintarCarpetas(){
   // (Si todavía no cargaron las canciones, no se toca la carpeta elegida.)
   if (carpetaSel && !nombres.includes(carpetaSel) && Store.songs.length) { carpetaSel = ""; ls.set("atril.carpetaSel", ""); }
   $("#carpetasFila").innerHTML = (Store.songs.length ? `<button data-c="" class="${carpetaSel ? "" : "sel"}">Todas</button><button class="nueva" data-nueva="1">+ Carpeta</button>` : "") +
-    nombres.map(n=>`<button data-c="${esc(n)}" class="${n === carpetaSel ? "sel" : ""}">${esc(n)} · ${cancionesDe(n).length}</button>`).join("");
+    nombres.map(n=>`<button data-c="${esc(n)}" class="${n === carpetaSel ? "sel" : ""}">${esc(n)} · ${cancionesDe(n).length}</button>`).join("")
+    + compartidas.filter(c=>!nombres.includes(c.nombre)).map(c=>`<button class="nueva" data-traer="${esc(c.id)}" style="border-color:var(--acc);color:var(--acc)">⬇ ${esc(c.nombre)} · ${c.n}</button>`).join("");
   $("#barraCarpeta").classList.toggle("on", !!carpetaSel);
   $("#nomCarpeta").textContent = carpetaSel ? "📁 " + carpetaSel : "";
 }
 $("#carpetasFila").addEventListener("click", e=>{
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.nueva) nuevaCarpeta(); else elegirCarpeta(b.dataset.c);
+  if (b.dataset.traer) cargarCarpetaCompartida(b.dataset.traer);
+  else if (b.dataset.nueva) nuevaCarpeta(); else elegirCarpeta(b.dataset.c);
 });
 function nuevaCarpeta(){
   modal(`<p><b>Nueva carpeta</b></p><p class="ayuda">Por ejemplo: «Peña del sábado» o «Acto del colegio».</p>
@@ -2582,7 +2617,7 @@ async function recibirCancion(){
 
 /* ---------- arranque ---------- */
 pintarLista();
-Store.init().then(()=>{ pintarLista(); recibirCompartido(); recibirCancion(); Nube.iniciar(); });
+Store.init().then(()=>{ pintarLista(); recibirCompartido(); recibirCancion(); recibirCarpeta(); buscarCompartidas(); Nube.iniciar(); });
 Mic.preparar();
 })();
 </script>
