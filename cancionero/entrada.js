@@ -45,7 +45,7 @@ async function revisar() {
       if (e !== 'aprobado') borrarCopia();
       if (!e) return puerta(`Hola, ${yo.displayName || yo.email}. Este cancionero es para alumnos. Pedí acceso y el profe te habilita.`, 'pedir', 'salir1');
       if (e === 'pendiente') return esperando();
-      if (e !== 'aprobado') return puerta('Tu cuenta no tiene acceso. Si te parece un error, escribile al profe.', 'wsp', 'otra', 'salir1');
+      if (e !== 'aprobado') { $('wsp').href = enlaceWsp(); return puerta('Tu cuenta no tiene acceso. Si lo querés de nuevo, escribile al profe.', 'wsp', 'otra', 'salir1'); }
     }
     const t = await traer();
     if (t) mostrar(t); else if (esProfe()) panel(); else puerta('Todavía no hay canciones cargadas. Probá más tarde.', 'otra', 'salir1');
@@ -102,7 +102,7 @@ function mirar() {
         n.textContent = p.nombre || 'Sin nombre'; d.append(n, document.createElement('br'), p.correo); f.append(d);
         botones.forEach(([txt, a], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (a === 'aprobado') b.className = 'lleno';
           b.onclick = async () => { b.disabled = true; try { await updateDoc(doc(db, 'pedidos', p.id), { estado: a }); aviso(a === 'aprobado' ? `Listo: ${p.nombre || p.correo} ya puede entrar.` : `${p.nombre || p.correo} no tiene acceso.`); } catch (e) { b.disabled = false; aviso('No pude guardar el cambio. Probá de nuevo.'); } }; f.append(b); });
-        p.id === elegido ? caja.prepend(f) : caja.append(f);
+        p.id === elegido ? (caja.prepend(f), f.scrollIntoView({ block: 'center' })) : caja.append(f);
       }
     }
   }, e => aviso('No pude leer los pedidos: ' + e.code));
