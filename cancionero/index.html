@@ -62,9 +62,9 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <div id="libro" hidden>
 <button id="hay" class="lleno" type="button" hidden></button>
 <div id="inicio">
-<header class="tapa"><div class="in"><h1>Cancionero<br>guitarrero</h1><p>39 canciones para guitarra, en el tono que te quede cómodo</p></div></header>
+<header class="tapa"><div class="in"><h1>Cancionero<br>guitarrero</h1><p>39 canciones con acordes para guitarra, charango, ronroco y piano</p></div></header>
 <div class="busca"><div class="in"><input id="buscar" type="search" placeholder="Buscar por título, autor o un verso" aria-label="Buscar canción" autocomplete="off"></div></div>
-<main class="in"><div id="indice"></div><p id="nada" hidden>No encontré ninguna canción con eso. Probá con otra palabra.</p><p style="margin-top:22px"><a href="#glosario"><b>Glosario</b></a>: palabras del monte, del río, del campo y del quichua que aparecen en las letras.</p></main>
+<main class="in"><p class="insl">¿Qué instrumento tocás?</p><div class="inst" role="group" aria-label="Elegir el instrumento"></div><div id="indice"></div><p id="nada" hidden>No encontré ninguna canción con eso. Probá con otra palabra.</p><p style="margin-top:22px"><a href="#glosario"><b>Glosario</b></a>: palabras del monte, del río, del campo y del quichua que aparecen en las letras.</p></main>
 </div>
 <style>
 .cab{background:#efe9d9 right bottom/cover;color:#2b1420}
@@ -85,6 +85,8 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 #letra{display:flex;gap:26px 34px;margin-top:14px;font-family:Inconsolata,Consolas,"Courier New",monospace;font-weight:700;line-height:1.16;white-space:pre;width:max-content}
 @media(max-width:799px){#letra{flex-direction:column}}
 #letra .a{color:var(--ac)}#letra .t,#letra i{color:var(--verde);font-style:normal}#letra .e{height:.7em}
+.inst{display:flex;gap:6px;margin:12px 0 0}.inst button{flex:1 1 0;min-width:0;padding:0 4px;font-size:16px}.inst button[aria-pressed=true]{background:var(--ac);color:var(--bg)}
+.insl{margin:14px 0 0;font-weight:700}#diag.p{grid-template-columns:repeat(auto-fill,minmax(236px,1fr))}#opc{margin:8px 0 0;color:var(--sua)}
 #cancion h2{font:700 22px/1.2 Alegreya,serif;color:var(--verde);margin:24px 0 8px}
 #diag{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;max-width:790px}
 #diag svg{width:100%;height:auto;display:block;background:#fff;border-radius:6px}
@@ -100,10 +102,11 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <div class="otros"><button id="orig" type="button">Tono original</button><button id="menos" type="button" aria-label="Letra más chica">A−</button><button id="mas" type="button" aria-label="Letra más grande">A+</button></div>
 </div></div>
 <main class="in">
+<div class="inst" role="group" aria-label="Elegir el instrumento"></div>
 <p id="info" aria-live="polite"></p>
 <div id="capo" hidden><span id="capot"></span><button id="capob" type="button"></button></div>
 <div class="scroll" id="marco"><div id="letra"></div></div>
-<h2 id="hd">Acordes</h2><div id="diag"></div>
+<h2 id="hd">Acordes</h2><div id="diag"></div><p id="opc" hidden>El círculo blanco dentro del dibujo es una nota opcional.</p>
 <div id="punt"><h2>Punteos</h2><p id="avp"></p><div id="pun"></div></div>
 <a class="esc" id="yt"></a>
 <div id="his"><h2>La historia</h2><div id="hist"></div></div>
@@ -126,43 +129,84 @@ m:[[x,3,5,5,4,3],[x,4,6,6,5,4],[x,x,0,2,3,1],[x,6,8,8,7,6],[0,2,2,0,0,0],[1,3,3,
 maj7:[[3,3,2,0,0,0],[x,4,3,1,1,1],[x,x,0,2,2,2],[x,x,1,3,3,3],[0,2,1,1,0,0],[x,x,3,2,1,0],[2,4,3,3,2,2],[3,2,0,0,0,2],[4,6,5,5,4,4],[x,0,2,1,2,0],[x,1,3,2,3,1],[x,2,4,3,4,2]],
 m9:[[x,3,5,7,4,3],[x,4,6,8,5,4],[x,x,3,2,3,0],[x,x,4,3,4,1],[0,2,4,0,0,0],[x,x,6,5,6,3],[x,x,7,6,7,4],[x,x,8,7,8,5],[x,x,9,8,9,6],[x,0,2,4,1,0],[x,1,3,5,2,1],[x,2,4,6,3,2]],
 'm/':[[6,x,5,5,4,3],[7,x,6,6,5,4],[x,3,0,2,3,1],[x,4,1,3,4,2],[x,x,0,0,0,0],[x,x,1,1,1,1],[0,4,4,2,2,2],[1,x,0,3,3,3],[2,x,1,4,4,4],[3,0,2,2,1,0],[4,1,3,3,2,1],[x,0,4,4,3,2]]};
-const R='DO#|RE#|FA#|SOL#|SIb|DO|RE|MI|FA|SOL|LA|SI',RT=new RegExp(R,'g'),AC=new RegExp(`(${R})(maj7|m9|m|7)?(/(?:${R}))?`,'g'),UN=new RegExp(`^(${R})(maj7|m9|m|7)?(/(?:${R}))?$`);
+const R='DO#|RE#|FA#|SOL#|SIb|DO|RE|MI|FA|SOL|LA|SI',RT=new RegExp(R,'g'),AC=new RegExp(`(${R})(maj7|m9|m7|m|7)?(/(?:${R}))?`,'g'),UN=new RegExp(`^(${R})(maj7|m9|m7|m|7)?(/(?:${R}))?$`);
 const $=i=>document.getElementById(i),mod=n=>((n%12)+12)%12,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),lim=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let mem={},tam=0,S=null,orig=0,suf='',semi=0,capo=0,usados=[];
 try{mem=JSON.parse(localStorage.getItem('guitarrero')||'{}')||{};tam=+mem._tam||0}catch(e){}
 const guardar=()=>{mem._tam=tam;if(S)mem[S.id]=[semi,capo];try{localStorage.setItem('guitarrero',JSON.stringify(mem))}catch(e){}};
 const mover=(s,n)=>s.replace(RT,r=>N[mod(N.indexOf(r)+n)]);
-const forma=nom=>{const[,r,t,b]=UN.exec(nom);return F[b?t+'/':t||''][N.indexOf(r)]};
+const forma=no=>{const[,r,t,b]=UN.exec(no);return(INS[ins].f||F)[b?t+'/':t||''][N.indexOf(r)]};
 const cej=n=>usados.filter(a=>!forma(mover(a,n)).includes(0)).length;
-function renglon(s,n){let o='';for(const m of s.matchAll(/\S+/g)){const c=Math.max(m.index,o?o.length+1:0);o=o.padEnd(c)+mover(m[0],n)}return o}
+function renglon(s,n){let o='';for(const m of s.matchAll(/\S+/g)){const c=Math.max(m.index,o?o.length+1:0);o=o.padEnd(c)+nom(mover(m[0],n))}return o}
 const dist=n=>{const a=Math.abs(n),e=a>>1,t=['','un tono','dos tonos','tres tonos','cuatro tonos','cinco tonos'][e];return a%2?(e?t+' y medio':'medio tono'):t};
-function dibujo(nom){
- const f=forma(nom),af=[4,9,2,7,11,4],p=f.filter(v=>v>0),max=Math.max(1,...p),mn=p.length?Math.min(...p):1,ini=max<=4?1:mn,X=i=>22+i*20,T=52,A=24,fil=Math.max(4,max-ini+1),alto=T+fil*A+6;
- let s=`<svg viewBox="0 0 146 ${alto}" role="img" aria-label="Acorde ${nom} en guitarra"><g stroke="#000">`;
- for(let i=0;i<=fil;i++)s+=`<path d="M22 ${T+i*A}H122" stroke-width="${i==0&&ini==1?6:2}"/>`;
- for(let i=0;i<6;i++)s+=`<path d="M${X(i)} ${T}V${T+fil*A}" stroke-width="2"/>`;
- s+=`</g><g font-family="Arial,sans-serif" font-weight="700" text-anchor="middle"><text x="72" y="19" font-size="19">${nom}</text>`;
+function dibujo(nom,otra){
+ const I=INS[ins],f=otra||forma(nom),af=I.a,C=f.length,op=otra?[]:I.op[nom]||[],p=f.filter(v=>v>0),max=Math.max(1,...p),mn=p.length?Math.min(...p):1,ini=max<=4?1:mn,AN=C*20+(C<6?28:26),dx=C<6?24:22,X=i=>dx+i*20,T=52,A=24,fil=Math.max(4,max-ini+1,...op.map(q=>q[1]-ini+1)),alto=T+fil*A+6;
+ let s=`<svg viewBox="0 0 ${AN} ${alto}" role="img" aria-label="Acorde ${nom} en ${ins}${otra?', otra opción':''}"><g stroke="#000">`;
+ for(let i=0;i<=fil;i++)s+=`<path d="M${X(0)-1} ${T+i*A}H${X(C-1)+1}" stroke-width="${i==0&&ini==1?6:2}"/>`;
+ for(let i=0;i<C;i++)s+=`<path d="M${X(i)} ${T}V${T+fil*A}" stroke-width="2"/>`;
+ s+=`</g><g font-family="Arial,sans-serif" font-weight="700" text-anchor="middle"><text x="${(X(0)+X(C-1))/2}" y="19" font-size="${otra?14:19}">${nom}${otra?" (opción)":""}</text>`;
  const b=f.map((v,i)=>v==mn?i:-1).filter(i=>i>=0);
  if(!f.includes(0)&&b.length>1&&f.slice(b[0],b[b.length-1]+1).every(v=>v>=mn))s+=`<path d="M${X(b[0])} ${T+(mn-ini+.5)*A}H${X(b[b.length-1])}" stroke="#000" stroke-width="11" stroke-linecap="round"/>`;
  f.forEach((v,i)=>{const no=v<0?'':N[(af[i]+v)%12],q=no.length>3?6.4:no.length>2?7.4:8.6;
   if(v<0)s+=`<path d="M${X(i)-5} 34l10 10m0-10l-10 10" stroke="#000" stroke-width="2.4"/>`;
   else{const y=v?T+(v-ini+.5)*A:38;s+=`<circle cx="${X(i)}" cy="${y}" r="9.4" fill="${v?'#000':'#fff'}" stroke="#000" stroke-width="1.4"/><text x="${X(i)}" y="${y+q*.36}" font-size="${q}" fill="${v?'#fff':'#000'}">${no}</text>`}});
+ op.forEach(([c,v])=>{const i=C-c,y=T+(v-ini+.5)*A,no=N[(af[i]+v)%12],q=no.length>3?6.4:no.length>2?7.4:8.6;s+=`<circle cx="${X(i)}" cy="${y}" r="9.4" fill="#fff" stroke="#000" stroke-width="1.4"/><text x="${X(i)}" y="${y+q*.36}" font-size="${q}">${no}</text>`});
  if(ini>1)s+=`<text x="7" y="${T+A/2+5}" font-size="14">${ini}</text>`;
  return s+'</g></svg>'}
+// Otros instrumentos. Digitaciones de la 5a a la 1a cuerda, una por nota desde DO: las de Ezequiel y, para los tonos que faltan, las mismas formas corridas
+const CH={
+'':[[0,0,0,3,0],[1,1,1,4,1],[2,2,2,0,2],[3,3,3,1,3],[1,4,0,2,0],[0,0,1,0,1],[3,1,2,1,2],[0,2,3,2,3],[x,3,4,3,4],[2,1,0,0,0],[3,2,1,1,1],[4,3,2,2,2]],
+m:[[0,3,3,3,3],[1,1,0,4,0],[2,2,1,0,1],[3,3,2,1,2],[0,4,0,2,0],[1,0,1,3,1],[2,1,2,0,2],[0,2,3,1,3],[1,3,4,2,4],[2,0,0,0,0],[3,1,1,1,1],[2,2,2,2,2]],
+7:[[0,0,0,1,0],[1,1,1,2,1],[2,0,2,0,2],[3,1,3,1,3],[1,2,0,2,0],[2,3,1,0,1],[3,1,2,1,0],[0,2,1,2,3],[1,3,2,3,4],[0,1,0,0,0],[1,2,1,1,1],[4,3,2,0,0]],
+maj7:[[0,0,0,2,0],[1,1,1,3,1],[2,2,2,4,2],[3,3,3,5,3],[1,3,0,2,0],[0,0,1,0,0],[3,1,2,1,1],[0,2,2,2,2],[1,3,3,3,3],[1,1,0,0,0],[2,2,1,1,1],[3,3,2,2,2]],
+m9:[[5,3,3,5,3],[1,3,0,4,0],[2,2,1,0,0],[3,3,2,1,1],[0,4,2,2,0],[1,0,3,3,1],[2,1,4,0,2],[2,2,3,1,3],[3,3,4,2,4],[2,0,0,2,0],[3,1,1,3,1],[4,2,2,4,2]],
+m7:[[3,3,3,3,3],[1,1,0,2,0],[0,2,1,0,1],[6,6,6,6,6],[0,2,0,2,0],[1,3,1,3,1],[2,1,2,0,0],[0,2,1,1,1],[1,3,2,2,2],[2,0,0,0,3],[1,1,1,1,1],[2,2,2,2,2]]};
+// El ronroco está una cuarta más grave que el charango: cada forma da el acorde cinco semitonos más abajo
+const RO={};for(const t in CH)RO[t]=CH[t].map((_,i)=>CH[t][(i+5)%12]);
+RO.m[9]=[0,2,1,0,1];RO[''][10]=[0,3,3,1,3];RO[7][10]=[3,3,3,4,3];
+// Notas opcionales (cuerda, traste) y segundas posiciones
+const INS={
+guitarra:{n:'Guitarra',f:F,a:[4,9,2,7,11,4],af:'Afinación (1ª a 6ª): MI SI SOL RE LA MI',op:{},ot:{}},
+charango:{n:'Charango',f:CH,a:[7,0,4,9,4],af:'Afinación (1ª a 5ª): MI LA MI DO SOL',op:{FA:[[1,5]],LAm:[[1,5]],MI7:[[1,4]]},ot:{SI7:[2,3,2,2,2]}},
+ronroco:{n:'Ronroco',f:RO,a:[2,7,11,4,11],af:'Afinación (1ª a 5ª): SI MI SI SOL RE',op:{DO:[[1,5],[5,2]],MIm:[[1,5]],SI7:[[1,4]],MI7:[[1,3]]},ot:{'FA#7':[2,3,2,2,2]}},
+piano:{n:'Piano',op:{},ot:{}}};
+let ins=INS[mem._inst]?mem._inst:'guitarra';
+const gui=()=>ins=='guitarra',PU=/\(?\b[1-6]\d(?: [1-6]\d)+\b\)?/g,limp=s=>gui()?s:s.replace(PU,m=>' '.repeat(m.length));
+// En charango y ronroco el acorde con bajo se nombra sin la barra: LAm/SOL pasa a LAm7
+const BJ=new RegExp(`(${R})m/(${R})`,'g'),nom=s=>ins=='charango'||ins=='ronroco'?s.replace(BJ,'$1m7'):s;
+const IV={'':[0,4,7],m:[0,3,7],7:[0,4,7,10],maj7:[0,4,7,11],m9:[0,3,7,14],m7:[0,3,7,10]};
+function teclado(no){
+ const[,r,t,b]=UN.exec(no),ra=N.indexOf(r),v=IV[t||''].map(i=>ra+i);
+ if(b){const q=N.indexOf(b.slice(1));v.unshift(q>ra?q-12:q);if(v[0]<0)v.forEach((_,i)=>v[i]+=12)}
+ const bl=n=>[0,2,4,5,7,9,11].includes(mod(n)),ini=v[0]<5?0:v[0]<12?5:v[0]<17?12:17,W=[];
+ for(let n=ini;W.length<10||n<=v[v.length-1]+1;n++)if(bl(n))W.push(n);
+ const w=24,an=W.length*w+4,X=n=>bl(n)?2+(W.indexOf(n)+.5)*w:2+(W.indexOf(n-1)+1)*w;
+ let s=`<svg viewBox="0 0 ${an} 146" role="img" aria-label="Acorde ${no} en piano: ${v.map(n=>N[mod(n)]).join(', ')}"><g stroke="#000" stroke-width="1.6">`;
+ W.forEach((n,i)=>s+=`<path d="M${2+i*w} 30h${w}v112h-${w}z" fill="#fff"/>`);
+ for(let n=ini;n<W[W.length-1];n++)if(!bl(n))s+=`<path d="M${X(n)-7.5} 30h15v66h-15z" fill="#000"/>`;
+ s+=`</g><g font-family="Arial,sans-serif" font-weight="700" text-anchor="middle"><text x="${an/2}" y="21" font-size="20">${no}</text>`;
+ v.forEach(n=>{const q=N[mod(n)],y=bl(n)?126:82,c=bl(n),f=q.length>3?7.4:q.length>2?8.6:9.6;s+=`<circle cx="${X(n)}" cy="${y}" r="11" fill="${c?'#000':'#fff'}" stroke="#000" stroke-width="1.6"/><text x="${X(n)}" y="${y+f*.36}" font-size="${f}" fill="${c?'#fff':'#000'}">${q}</text>`});
+ return s+'</g></svg>'}
+function dibujar(a){const I=INS[ins];return ins=='piano'?teclado(a):dibujo(a)+(I.ot[a]?dibujo(a,I.ot[a]):'')}
+function botones(){document.querySelectorAll('.inst').forEach(d=>d.innerHTML=Object.keys(INS).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k==ins}">${INS[k].n}</button>`).join(''))}
+document.querySelectorAll('.inst').forEach(d=>d.onclick=e=>{const k=e.target.dataset.k;if(!k)return;ins=mem._inst=k;botones();if(S)pintar();else guardar();d.querySelector(`[data-k="${k}"]`).focus()});
+botones();
 function letra(){if(!S)return;const L=$('letra'),k=innerWidth>=800?L.children.length:1,c=[...L.children].map(d=>Math.max(...[...d.children].map(q=>q.textContent.length))),tot=k>1?c.reduce((a,b)=>a+b,0):Math.max(...c),w=$('marco').clientWidth-(k-1)*34,b=Math.min(20,Math.max(12.5,w/(tot*.505)));L.style.fontSize=(b+tam*1.5)+'px';$('menos').disabled=b+tam*1.5<=12;$('mas').disabled=tam>=8}
 function pintar(){
- const n=semi-capo,o=N[orig]+suf,k=N[mod(orig+semi)]+suf,kf=N[mod(orig+n)]+suf,hayP=S.tabs.length||S.c.some(c=>c.some(q=>/\b[1-6]\d \d\d\b/.test(q[1])));
+ const G=gui();if(!G)capo=0;const n=semi-capo,o=N[orig]+suf,k=N[mod(orig+semi)]+suf,kf=N[mod(orig+n)]+suf,hayP=G&&(S.tabs.length||S.c.some(c=>c.some(q=>/\b[1-6]\d \d\d\b/.test(q[1]))));
+ $('rit').textContent=S.r+(INS[ins].af?' · '+INS[ins].af:'');
  $('clave').value=mod(orig+semi);
  $('info').textContent=semi?`${k}: ${dist(semi)} más ${semi>0?'arriba':'abajo'} del original (${o})`:`${o}: tono original`;
  $('orig').disabled=!semi&&!capo;
- let mejor=0;for(let c=1;c<=5;c++)if(cej(semi-c)<cej(semi-mejor))mejor=c;
+ let mejor=0;if(G)for(let c=1;c<=5;c++)if(cej(semi-c)<cej(semi-mejor))mejor=c;
  if(hayP&&mod(semi)>0&&mod(semi)<8)mejor=mod(semi);
- $('capo').hidden=!mejor&&!capo;
+ $('capo').hidden=!G||!mejor&&!capo;
  $('capot').textContent=capo?`Con el capotraste en el traste ${capo}, tocás estos acordes (en ${kf}) y suena en ${k}.`:`${hayP&&mejor==mod(semi)&&semi?'Para que sirvan los punteos tal como están':'Si te cuesta la cejilla'}: con el capotraste en el traste ${mejor} tocás los acordes de ${N[mod(orig+semi-mejor)]+suf} y suena igual en ${k}.`;
  $('capob').textContent=capo?'Sacar el capotraste':`Usar capotraste en el ${mejor}`;$('capob').dataset.c=capo?0:mejor;
- $('letra').innerHTML=S.c.map(c=>'<div>'+c.map(([t,s])=>t=='e'?'<div class="e"></div>':t=='l'?'<div>'+esc(s).replace(/^(\s*\d\.)/,'<i>$1</i>')+'</div>':t=='a'?'<div class="a">'+renglon(s,n)+'</div>':'<div class="t">'+mover(esc(s),n)+'</div>').join('')+'</div>').join('');
- $('hd').textContent=capo?`Acordes (con capotraste en el ${capo})`:'Acordes';
- $('diag').innerHTML=usados.map(a=>dibujo(mover(a,n))).join('');
+ $('letra').innerHTML=S.c.map(c=>'<div>'+c.map(([t,s])=>t=='e'?'<div class="e"></div>':t=='l'?'<div>'+esc(limp(s)).replace(/^(\s*\d\.)/,'<i>$1</i>')+'</div>':t=='a'?'<div class="a">'+renglon(limp(s),n)+'</div>':'<div class="t">'+nom(mover(esc(s),n))+'</div>').join('')+'</div>').join('');
+ $('hd').textContent=`Acordes en ${ins}`+(capo?` (con capotraste en el ${capo})`:'');
+ const ac=[...new Set(usados.map(a=>nom(mover(a,n))))];$('diag').className=ins=='piano'?'p':'';$('diag').innerHTML=ac.map(dibujar).join('');
+ $('opc').hidden=!ac.some(a=>INS[ins].op[a]);
  $('avp').textContent=mod(n)==0?(capo?`Con el capotraste en el ${capo}, se tocan así como están.`:''):`Ojo: los punteos y los números de cuerda y traste están en el tono original (${o}) y no cambian con los botones.`;
  $('punt').hidden=!hayP||(!S.tabs.length&&mod(n)==0);$('punt').firstChild.textContent=S.tabs.length?'Punteos':'Sobre los números';
  letra();guardar();
@@ -170,7 +214,7 @@ function pintar(){
 function abrir(s){
  S=s;suf=s.k.endsWith('m')?'m':'';orig=N.indexOf(s.k.replace(/m$/,''));[semi,capo]=mem[s.id]||[0,0];semi|=0;capo|=0;
  usados=[...new Set(s.c.flat().filter(q=>q[0]=='a'||q[0]=='t').flatMap(q=>q[1].match(AC)||[]))];
- $('cab').style.backgroundImage=`url(${FONDOS[s.b]})`;$('tit').textContent=s.n;$('aut').textContent=s.au;$('rit').textContent=s.r+' · Afinación (1ª a 6ª): MI SI SOL RE LA MI';
+ $('cab').style.backgroundImage=`url(${FONDOS[s.b]})`;$('tit').textContent=s.n;$('aut').textContent=s.au;
  $('clave').innerHTML=N.map((_,i)=>mod(orig+i)).map(i=>`<option value="${i}">${N[i]+suf}</option>`).join('');
  $('pun').innerHTML=s.tabs.map(t=>`<figure><figcaption>${esc(t[0])}</figcaption><img src="${t[1]}" width="${Math.round(t[2]*1.45)}" alt="${esc(t[0]||'Punteo')} en tablatura"></figure>`).join('');
  $('yt').href=s.yt;$('yt').textContent=`Escuchala: ${s.it} (puede estar en otro tono)`;
