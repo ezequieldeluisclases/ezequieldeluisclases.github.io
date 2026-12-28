@@ -45,6 +45,8 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 #menu{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}#menu button{border:0;background:none;color:var(--verde);padding:0 4px;text-decoration:underline}
 #panel h2{font:700 24px/1.2 Alegreya,serif;color:var(--ac);margin:26px 0 4px;border-bottom:3px solid var(--lin)}
 .per{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--lin)}.per div{flex:1 1 220px;line-height:1.3;overflow-wrap:anywhere}.per button{padding:0 14px}
+.elegida{padding:12px;border:3px solid var(--ac);border-radius:10px}
+#hay{display:block;width:100%;border-radius:0;padding:12px 16px}#hay[hidden]{display:none}
 #aviso2{padding:10px 14px;background:var(--barra);border-radius:10px}
 </style>
 <div id="puerta"><div class="caja"><h1>Cancionero guitarrero</h1><p id="msj" aria-live="polite">Un momento…</p>
@@ -58,6 +60,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <h2>Piden acceso</h2><div id="l-pendiente"></div><h2>Pueden entrar</h2><div id="l-aprobado"></div><h2>Sin acceso</h2><div id="l-cortado"></div>
 <h2>Actualizar las canciones</h2><p>Elegí el archivo <b>canciones.json</b> con la última versión. A tus alumnos les aparece la próxima vez que abran el cancionero con internet.</p><input id="archivo" type="file" accept=".json,application/json" style="width:100%;padding:8px"></main>
 <div id="libro" hidden>
+<button id="hay" class="lleno" type="button" hidden></button>
 <div id="inicio">
 <header class="tapa"><div class="in"><h1>Cancionero<br>guitarrero</h1><p>39 canciones para guitarra, en el tono que te quede cómodo</p></div></header>
 <div class="busca"><div class="in"><input id="buscar" type="search" placeholder="Buscar por título, autor o un verso" aria-label="Buscar canción" autocomplete="off"></div></div>

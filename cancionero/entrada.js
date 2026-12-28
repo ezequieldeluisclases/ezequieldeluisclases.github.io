@@ -5,7 +5,7 @@ import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, s
 
 const DIAS_SIN_INTERNET = 14, GUARDADO = 'cancionero-copia', $ = i => document.getElementById(i);
 const app = initializeApp(FIREBASE), auth = getAuth(app), db = getFirestore(app);
-let yo = null, abierto = false, dejarDeMirar = null;
+let yo = null, abierto = false, dejarDeMirar = null, dejarDeEsperar = null, elegido = '';
 
 function puerta(texto, ...ver) {
   $('puerta').hidden = false; $('libro').hidden = true; $('panel').hidden = true; $('msj').textContent = texto;
@@ -17,6 +17,7 @@ const borrarCopia = () => { try { localStorage.removeItem(GUARDADO); } catch { /
 
 function mostrar(texto) {
   $('puerta').hidden = true; $('panel').hidden = true; $('libro').hidden = false; $('irpanel').hidden = !esProfe();
+  if (esProfe()) mirar();
   if (!abierto) { abierto = true; iniciarLibro(JSON.parse(texto)); }
   dispatchEvent(new Event('resize'));
 }
@@ -34,6 +35,9 @@ async function traer() {
 }
 
 async function revisar() {
+  dejarDeEsperar?.(); dejarDeEsperar = null;
+  const pide = /^#aprobar=([\w-]+)$/.exec(location.hash);
+  if (pide) { history.replaceState(null, '', location.pathname); if (esProfe()) return panel(pide[1]); }
   puerta('Un momento…');
   try {
     if (!esProfe()) {
@@ -53,9 +57,13 @@ async function revisar() {
     puerta('No me pude conectar. Fijate si tenés internet y volvé a probar.', 'otra', 'salir1');
   }
 }
+const enlaceWsp = () => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola, profe. Soy ${yo.displayName || ''} y te pido acceso al cancionero con el correo ${yo.email}.\n\nPara aprobarme, tocá acá:\n${location.origin}${location.pathname}#aprobar=${yo.uid}`)}`;
 function esperando() {
-  $('wsp').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola, profe. Soy ${yo.displayName || ''} y pedí acceso al cancionero con el correo ${yo.email}.`)}`;
-  puerta('Tu pedido ya está enviado. Cuando el profe lo apruebe, vas a poder entrar.', 'wsp', 'otra', 'salir1');
+  $('wsp').href = enlaceWsp();
+  puerta('Tu pedido quedó guardado. Mandale el aviso al profe por WhatsApp. Cuando lo apruebe, el cancionero se abre solo.', 'wsp', 'otra', 'salir1');
+  let primera = true;
+  dejarDeEsperar?.();
+  dejarDeEsperar = onSnapshot(doc(db, 'pedidos', yo.uid), d => { if (!primera || d.data()?.estado === 'aprobado') { if (d.data()?.estado !== 'pendiente') revisar(); } primera = false; }, () => {});
 }
 
 $('entrar').onclick = async () => {
@@ -65,6 +73,7 @@ $('entrar').onclick = async () => {
 };
 $('pedir').onclick = async () => {
   $('pedir').disabled = true;
+  window.open(enlaceWsp(), '_blank'); // se abre en el mismo toque, para que el celular no lo bloquee
   try { await setDoc(doc(db, 'pedidos', yo.uid), { nombre: yo.displayName || '', correo: yo.email, estado: 'pendiente', fecha: serverTimestamp() }); esperando(); }
   catch (e) { console.log('pedir', e.code); puerta('No pude mandar el pedido. Probá de nuevo.', 'pedir', 'salir1'); }
   $('pedir').disabled = false;
@@ -75,24 +84,31 @@ $('salir1').onclick = salir; $('salir2').onclick = salir;
 
 // ---- Pantalla del profe ----
 function aviso(t) { $('aviso2').hidden = !t; $('aviso2').textContent = t; }
-function panel() {
+function panel(uid) {
+  if (typeof uid === 'string') { elegido = uid; dejarDeMirar?.(); dejarDeMirar = null; }
   $('puerta').hidden = true; $('libro').hidden = true; $('panel').hidden = false; scrollTo(0, 0);
+  mirar();
+}
+function mirar() {
   dejarDeMirar ??= onSnapshot(collection(db, 'pedidos'), s => {
     const t = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.nombre || a.correo).localeCompare(b.nombre || b.correo));
+    const n = t.filter(p => p.estado === 'pendiente').length;
+    $('hay').hidden = !n; $('hay').textContent = n === 1 ? '1 persona pide acceso: tocá para verla' : `${n} personas piden acceso: tocá para verlas`;
     for (const [e, vacio, botones] of [['pendiente', 'No hay pedidos nuevos.', [['Aprobar', 'aprobado'], ['Rechazar', 'cortado']]], ['aprobado', 'Todavía no aprobaste a nadie.', [['Quitar acceso', 'cortado']]], ['cortado', 'Nadie.', [['Dar acceso', 'aprobado']]]]) {
       const caja = $('l-' + e); caja.textContent = '';
       const de = t.filter(p => p.estado === e); if (!de.length) { caja.textContent = vacio; continue; }
       for (const p of de) {
-        const f = document.createElement('div'), d = document.createElement('div'), n = document.createElement('b'); f.className = 'per';
+        const f = document.createElement('div'), d = document.createElement('div'), n = document.createElement('b'); f.className = p.id === elegido ? 'per elegida' : 'per';
         n.textContent = p.nombre || 'Sin nombre'; d.append(n, document.createElement('br'), p.correo); f.append(d);
         botones.forEach(([txt, a], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (a === 'aprobado') b.className = 'lleno';
-          b.onclick = async () => { b.disabled = true; try { await updateDoc(doc(db, 'pedidos', p.id), { estado: a }); aviso(''); } catch (e) { b.disabled = false; aviso('No pude guardar el cambio. Probá de nuevo.'); } }; f.append(b); });
-        caja.append(f);
+          b.onclick = async () => { b.disabled = true; try { await updateDoc(doc(db, 'pedidos', p.id), { estado: a }); aviso(a === 'aprobado' ? `Listo: ${p.nombre || p.correo} ya puede entrar.` : `${p.nombre || p.correo} no tiene acceso.`); } catch (e) { b.disabled = false; aviso('No pude guardar el cambio. Probá de nuevo.'); } }; f.append(b); });
+        p.id === elegido ? caja.prepend(f) : caja.append(f);
       }
     }
   }, e => aviso('No pude leer los pedidos: ' + e.code));
 }
-$('irpanel').onclick = panel;
+$('irpanel').onclick = $('hay').onclick = panel;
+addEventListener('hashchange', () => { if (yo && location.hash.startsWith('#aprobar=')) revisar(); });
 $('volverp').onclick = revisar;
 $('archivo').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
