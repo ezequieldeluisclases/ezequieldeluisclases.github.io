@@ -1,10 +1,10 @@
 // Guarda la página (no las canciones) para que abra sin internet; con internet siempre busca primero lo nuevo
-const C = 'cancionero-2', F = ['./', 'index.html', 'entrada.js', 'config.js', 'tapa.jpg', 'manifest.json', 'icono-192.png'];
+const C = 'cancionero-3', F = ['./', 'index.html', 'entrada.js?v=2', 'config.js', 'tapa.jpg', 'manifest.json', 'icono-192.png'];
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))); });
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('cancionero-') && n !== C).map(n => caches.delete(n)))).then(() => clients.claim())));
 addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   const mio = u.origin === location.origin || u.href.startsWith('https://www.gstatic.com/firebasejs/') || /^fonts\.(googleapis|gstatic)\.com$/.test(u.host);
   if (e.request.method !== 'GET' || !mio) return;
-  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(C).then(c => c.put(e.request, k)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
+  e.respondWith((u.origin === location.origin && e.request.mode !== 'navigate' ? fetch(e.request, { cache: 'no-cache' }) : fetch(e.request)).then(r => { if (r.ok) { const k = r.clone(); caches.open(C).then(c => c.put(e.request, k)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
 });
