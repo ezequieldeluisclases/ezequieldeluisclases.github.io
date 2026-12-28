@@ -1,0 +1,112 @@
+import { FIREBASE, PROFE, WHATSAPP } from './config.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+const DIAS_SIN_INTERNET = 14, GUARDADO = 'cancionero-copia', $ = i => document.getElementById(i);
+const app = initializeApp(FIREBASE), auth = getAuth(app), db = getFirestore(app);
+let yo = null, abierto = false, dejarDeMirar = null;
+
+function puerta(texto, ...ver) {
+  $('puerta').hidden = false; $('libro').hidden = true; $('panel').hidden = true; $('msj').textContent = texto;
+  for (const b of ['entrar', 'pedir', 'wsp', 'otra', 'salir1']) $(b).hidden = !ver.includes(b);
+}
+const leerCopia = () => { try { return JSON.parse(localStorage.getItem(GUARDADO)); } catch { return null; } };
+const guardarCopia = c => { try { localStorage.setItem(GUARDADO, JSON.stringify(c)); } catch { /* sin lugar: se usa con internet */ } };
+const borrarCopia = () => { try { localStorage.removeItem(GUARDADO); } catch { /* nada */ } };
+
+function mostrar(texto) {
+  $('puerta').hidden = true; $('panel').hidden = true; $('libro').hidden = false; $('irpanel').hidden = !esProfe();
+  if (!abierto) { abierto = true; iniciarLibro(JSON.parse(texto)); }
+  dispatchEvent(new Event('resize'));
+}
+const esProfe = () => yo?.email === PROFE;
+
+async function traer() {
+  const v = await getDoc(doc(db, 'libro', 'indice'));
+  if (!v.exists()) return null;
+  const { version, partes } = v.data(), c = leerCopia();
+  if (c?.version === version && c.uid === yo.uid) { guardarCopia({ ...c, visto: Date.now() }); return c.texto; }
+  const p = await Promise.all([...Array(partes)].map((_, i) => getDoc(doc(db, 'libro', `${version}-${i}`))));
+  const texto = p.map(d => d.data().texto).join('');
+  guardarCopia({ version, uid: yo.uid, visto: Date.now(), texto });
+  return texto;
+}
+
+async function revisar() {
+  puerta('Un momento…');
+  try {
+    if (!esProfe()) {
+      const p = await getDoc(doc(db, 'pedidos', yo.uid)), e = p.exists() ? p.data().estado : null;
+      if (e !== 'aprobado') borrarCopia();
+      if (!e) return puerta(`Hola, ${yo.displayName || yo.email}. Este cancionero es para alumnos. Pedí acceso y el profe te habilita.`, 'pedir', 'salir1');
+      if (e === 'pendiente') return esperando();
+      if (e !== 'aprobado') return puerta('Tu cuenta no tiene acceso. Si te parece un error, escribile al profe.', 'wsp', 'otra', 'salir1');
+    }
+    const t = await traer();
+    if (t) mostrar(t); else if (esProfe()) panel(); else puerta('Todavía no hay canciones cargadas. Probá más tarde.', 'otra', 'salir1');
+  } catch (err) {
+    console.log('revisar', err.code || err.message);
+    const c = leerCopia();
+    if (err.code === 'permission-denied') { borrarCopia(); return puerta('Tu cuenta no tiene acceso.', 'otra', 'salir1'); }
+    if (c?.uid === yo.uid && Date.now() - c.visto < DIAS_SIN_INTERNET * 864e5) return mostrar(c.texto);
+    puerta('No me pude conectar. Fijate si tenés internet y volvé a probar.', 'otra', 'salir1');
+  }
+}
+function esperando() {
+  $('wsp').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola, profe. Soy ${yo.displayName || ''} y pedí acceso al cancionero con el correo ${yo.email}.`)}`;
+  puerta('Tu pedido ya está enviado. Cuando el profe lo apruebe, vas a poder entrar.', 'wsp', 'otra', 'salir1');
+}
+
+$('entrar').onclick = async () => {
+  const g = new GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' });
+  try { await signInWithPopup(auth, g); }
+  catch (e) { console.log('entrar', e.code); puerta(e.code === 'auth/popup-closed-by-user' ? 'Se cerró la ventana de Google. Probá de nuevo.' : 'No pude abrir la ventana de Google. Si llegaste desde WhatsApp o Instagram, abrí el enlace en Chrome o Safari.', 'entrar'); }
+};
+$('pedir').onclick = async () => {
+  $('pedir').disabled = true;
+  try { await setDoc(doc(db, 'pedidos', yo.uid), { nombre: yo.displayName || '', correo: yo.email, estado: 'pendiente', fecha: serverTimestamp() }); esperando(); }
+  catch (e) { console.log('pedir', e.code); puerta('No pude mandar el pedido. Probá de nuevo.', 'pedir', 'salir1'); }
+  $('pedir').disabled = false;
+};
+$('otra').onclick = revisar;
+const salir = async () => { dejarDeMirar?.(); borrarCopia(); await signOut(auth); location.hash = ''; location.reload(); };
+$('salir1').onclick = salir; $('salir2').onclick = salir;
+
+// ---- Pantalla del profe ----
+function aviso(t) { $('aviso2').hidden = !t; $('aviso2').textContent = t; }
+function panel() {
+  $('puerta').hidden = true; $('libro').hidden = true; $('panel').hidden = false; scrollTo(0, 0);
+  dejarDeMirar ??= onSnapshot(collection(db, 'pedidos'), s => {
+    const t = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.nombre || a.correo).localeCompare(b.nombre || b.correo));
+    for (const [e, vacio, botones] of [['pendiente', 'No hay pedidos nuevos.', [['Aprobar', 'aprobado'], ['Rechazar', 'cortado']]], ['aprobado', 'Todavía no aprobaste a nadie.', [['Quitar acceso', 'cortado']]], ['cortado', 'Nadie.', [['Dar acceso', 'aprobado']]]]) {
+      const caja = $('l-' + e); caja.textContent = '';
+      const de = t.filter(p => p.estado === e); if (!de.length) { caja.textContent = vacio; continue; }
+      for (const p of de) {
+        const f = document.createElement('div'), d = document.createElement('div'), n = document.createElement('b'); f.className = 'per';
+        n.textContent = p.nombre || 'Sin nombre'; d.append(n, document.createElement('br'), p.correo); f.append(d);
+        botones.forEach(([txt, a], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (a === 'aprobado') b.className = 'lleno';
+          b.onclick = async () => { b.disabled = true; try { await updateDoc(doc(db, 'pedidos', p.id), { estado: a }); aviso(''); } catch (e) { b.disabled = false; aviso('No pude guardar el cambio. Probá de nuevo.'); } }; f.append(b); });
+        caja.append(f);
+      }
+    }
+  }, e => aviso('No pude leer los pedidos: ' + e.code));
+}
+$('irpanel').onclick = panel;
+$('volverp').onclick = revisar;
+$('archivo').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const texto = await f.text(), d = JSON.parse(texto);
+    if (!d.CANCIONES?.length || !d.FONDOS || !d.GLOSARIO) throw Error('archivo');
+    aviso('Subiendo…');
+    const version = 'v' + Date.now(), T = 250000, partes = Math.ceil(texto.length / T);
+    for (let i = 0; i < partes; i++) await setDoc(doc(db, 'libro', `${version}-${i}`), { texto: texto.slice(i * T, (i + 1) * T) });
+    await setDoc(doc(db, 'libro', 'indice'), { version, partes, fecha: serverTimestamp() });
+    borrarCopia(); aviso(`Listo: se cargaron ${d.CANCIONES.length} canciones.`); abierto && setTimeout(() => location.reload(), 1500);
+  } catch (err) { console.log('subir', err.code || err.message); aviso(err.message === 'archivo' || err instanceof SyntaxError ? 'Ese archivo no es el del cancionero. Elegí canciones.json.' : 'No pude subir las canciones. Probá de nuevo.'); }
+  e.target.value = '';
+};
+
+onAuthStateChanged(auth, u => { yo = u; if (u) revisar(); else puerta('Entrá con tu cuenta de Google (Gmail) para usar el cancionero.', 'entrar'); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
