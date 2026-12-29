@@ -34,7 +34,7 @@ function ir(){const n=C.findIndex(c=>c.i==location.hash.slice(1)),c=C[n];if(en&&
  $('le').innerHTML=c.l.map(l=>typeof l=='string'?`<p>${es(l)}</p>`:l[0]=='E'?`<h3>${l[1]}</h3>`:l[0]=='2'?'<hr>':'<div class="c"></div>').join('');
  const s=C[(n+1)%C.length];$('si').href='#'+s.i;$('si').textContent=s.t+' →';scrollTo(0,0)}
 // La letra baja sola. Un toque en la pantalla la frena; los botones se esconden mientras se lee
-let v=4,mov=0,pos=0,ant=0,des=0,ded=false,tp=0;const V=[3,4.5,6,8,10.5,13.5,17,22,28];try{v=+(localStorage.getItem('cantar-paso')??4)}catch(_){}if(!V[v])v=4;
+let v=2,mov=0,pos=0,ant=0,des=0,ded=false,tp=0;const V=[3,4.5,6,8,10.5,13.5,17,22,28];try{v=+(localStorage.getItem('cantar-vel')??2)}catch(_){}if(!V[v])v=2;
 const fin=()=>innerHeight+scrollY>=document.documentElement.scrollHeight-2;
 function ver(q){clearTimeout(tp);$('pi').classList.remove('no');if(q)tp=setTimeout(()=>$('pi').classList.add('no'),2500)}
 function paso(t){if(!mov)return;const d=Math.min(.1,(t-ant)/1000);ant=t;
@@ -44,7 +44,7 @@ function mover(){if(mov)return;const n=$('ti').getBoundingClientRect().bottom>0;
  $('pi').hidden=false;$('pa').textContent='Pausa';ant=performance.now();des=ant+(n?4000:300);pos=scrollY;mov=requestAnimationFrame(paso);ver(true)}
 function frenar(){cancelAnimationFrame(mov);mov=0;$('pa').textContent='Seguir';ver()}
 function apagar(){cancelAnimationFrame(mov);mov=0;clearTimeout(tp);$('pi').hidden=true}
-function vel(d){v=Math.min(V.length-1,Math.max(0,v+d));$('le1').disabled=!v;$('ra1').disabled=v==V.length-1;try{localStorage.setItem('cantar-paso',v)}catch(_){}if(mov)ver(true)}
+function vel(d){v=Math.min(V.length-1,Math.max(0,v+d));$('le1').disabled=!v;$('ra1').disabled=v==V.length-1;if(d)try{localStorage.setItem('cantar-vel',v)}catch(_){}if(mov)ver(true)}
 $('ba').onclick=mover;$('pa').onclick=()=>mov?frenar():mover();$('le1').onclick=()=>vel(-1);$('ra1').onclick=()=>vel(1);$('le').onclick=()=>{if(mov)frenar();else if(!$('pi').hidden)mover()};
 addEventListener('touchstart',()=>{ded=true},{passive:true});['touchend','touchcancel'].forEach(t=>addEventListener(t,()=>{ded=false;des=Math.max(des,performance.now()+500)},{passive:true}));
 $('q').oninput=indice;$('me').onclick=()=>tam(-.1);$('ma').onclick=()=>tam(.1);addEventListener('hashchange',ir);document.addEventListener('visibilitychange',pantalla);tam(0);vel(0);indice();ir();
