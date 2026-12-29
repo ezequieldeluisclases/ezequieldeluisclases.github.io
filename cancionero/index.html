@@ -262,7 +262,7 @@ async function tocar(b){
  ns.forEach((m,j)=>{pon(m,t0+j*pa,.42);luz(j,j*pa,pa);pon(m,t0+jt+j*(k=='piano'?.004:.028),.34);luz(j,jt,1.1)});
  yo.tm.push(setTimeout(()=>{if(suena==yo){b.classList.remove('on');suena=null}},(jt+SON[k].d*1.3)*1e3))}
 $('diag').onclick=e=>{const b=e.target.closest('.ac');if(b)tocar(b)};
-function botones(){document.querySelectorAll('.inst').forEach(d=>d.innerHTML=Object.keys(INS).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k==ins}">${INS[k].n}</button>`).join(''));document.querySelectorAll('.afinar').forEach(b=>b.hidden=ins=='piano')}
+function botones(){document.querySelectorAll('.inst').forEach(d=>d.innerHTML=Object.keys(INS).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k==ins}">${INS[k].n}</button>`).join(''))}
 document.querySelectorAll('.inst').forEach(d=>d.onclick=e=>{const k=e.target.dataset.k;if(!k)return;ins=mem._inst=k;botones();if(S)pintar();else guardar();d.querySelector(`[data-k="${k}"]`).focus()});
 botones();
 // El afinador se abre encima de la canción, con el instrumento elegido
