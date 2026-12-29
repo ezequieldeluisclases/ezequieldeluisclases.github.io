@@ -47,6 +47,13 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 @media(min-width:900px){.saltos{flex-wrap:wrap}}
 #mis h3{font:700 20px/1.2 Alegreya,serif;color:var(--verde);margin:0;flex:1 1 150px}.cabl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:14px}.cabl button{padding:0 14px;font-size:16px}
 #mis .lista{columns:auto}.mv{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--lin)}.mv b{flex:1;font-size:18px;line-height:1.2}.mv button{width:46px;padding:0;font-size:20px}
+#inicio .lista a{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.lista a.gu b::after{content:' ★';color:var(--verde)}#mis .lista a.gu b::after{content:none}
+#inicio.marca-on .lista a{position:relative}#inicio.marca-on .lista i{color:transparent}
+#inicio.marca-on .lista a::after{content:'';position:absolute;right:2px;top:50%;margin-top:-14px;width:28px;height:28px;border:2px solid var(--verde);border-radius:50%;box-sizing:border-box;background:var(--bg);font:700 19px/24px Inconsolata,monospace;text-align:center}
+#inicio.marca-on .lista a.sel{background:var(--barra)}#inicio.marca-on .lista a.sel::after{content:'✓';background:var(--verde);color:var(--bg)}#inicio.marca-on{padding-bottom:90px}
+#marcadas{position:fixed;inset:auto 0 0;z-index:5;background:var(--barra);border-top:2px solid var(--verde);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#marcadas[hidden]{display:none}
+#marcadas div{max-width:900px;margin:auto;display:flex;align-items:center;gap:10px}#marcadas b{flex:1;font-size:18px;line-height:1.2}#marcadas button{padding:0 16px;font-size:17px}
 </style>
 <style>
 #puerta{min-height:100vh;background:#e9b26a url(tapa.jpg) 60% 30%/cover;display:grid;align-items:end}
@@ -146,10 +153,11 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <div id="his"><h2>La historia</h2><div id="hist"></div></div>
 <div id="pop" role="dialog" aria-label="Cómo se arma el acorde" hidden><div id="popd"></div><button id="popx" type="button" aria-label="Cerrar">×</button></div>
 <div id="vozm" role="status" hidden><p id="vozt"></p><button id="vozi" type="button" hidden>Copiar informe</button><button id="vozx" type="button">Cerrar</button></div><p id="lug" hidden style="margin:22px 0 -10px;color:var(--sua)"></p><nav class="nav" aria-label="Otras canciones"><a id="ant"></a><a id="sig" style="text-align:right"></a></nav>
-<dialog id="lis" aria-label="Guardar la canción"><h2>¿Dónde la guardo?</h2><div id="lisc"></div><form><input id="nueva" maxlength="40" placeholder="Nueva lista (ej.: Peña)" aria-label="Nombre de la lista nueva" autocomplete="off"><button>Crear</button></form><button class="ok lleno" type="button">Listo</button></dialog>
 </main></div>
 <style>#glos{columns:2 320px;column-gap:34px}#glos p{margin:0 0 7px;break-inside:avoid;line-height:1.35}#glos h2{font:700 24px Alegreya,serif;color:var(--verde);margin:6px 0 4px;break-after:avoid}#glos b{color:var(--ac)}</style>
 <div id="glosario-v" hidden><main class="in"><a class="volver" style="color:var(--verde)" href="#indice">← Índice</a><h1>Glosario</h1><p>Tocá el nombre de la canción para abrirla.</p><div id="glos"></div><p id="fue" style="color:var(--sua);font-size:15px"></p></main></div>
+<div id="marcadas" role="region" aria-label="Canciones marcadas" hidden><div><b aria-live="polite"></b><button id="sinm" type="button">Cancelar</button><button id="conm" class="lleno" type="button">Guardar</button></div></div>
+<dialog id="lis" aria-label="Guardar canciones"><h2>¿Dónde la guardo?</h2><div id="lisc"></div><form><input id="nueva" maxlength="40" placeholder="Nueva lista (ej.: Peña)" aria-label="Nombre de la lista nueva" autocomplete="off"><button>Crear</button></form><button class="ok lleno" type="button">Listo</button></dialog>
 <footer><div class="in" id="menu"><span>Clases de charango, ronroco y guitarra · Creado por Ezequiel de Luis</span><span><button id="irpanel" type="button" hidden>Permisos</button><button id="salir2" type="button">Salir de mi cuenta</button></span></div></footer>
 </div>
 <script>
@@ -428,7 +436,7 @@ function abrir(s){
 let yInd=0,ultima='';try{history.scrollRestoration='manual'}catch(e){}
 function ruta(){
  if(!$('inicio').hidden&&listo)yInd=scrollY;listo=true;
- VOZ.apagar();VOZ.decir('');cerrarPop();BAJA.parar();if($('lis').open)$('lis').close();
+ VOZ.apagar();VOZ.decir('');cerrarPop();BAJA.parar();if($('lis').open)$('lis').close();desmarcar();
  const h=decodeURIComponent(location.hash.slice(1)),s=CANCIONES.find(c=>c.id==h);$('inicio').hidden=!!s||h=='glosario';$('cancion').hidden=!s;$('glosario-v').hidden=h!='glosario';
  if(s){ultima=s.id;abrir(s)}else{parar();S=null}
  VOZ.boton();BAJA.boton();luz();
@@ -479,16 +487,23 @@ if(!LIS.length)LIS=[{n:'Mis canciones',c:[]}];
 const suyas=l=>l.c.map(i=>CANCIONES.find(c=>c.id==i)).filter(Boolean);
 function guardarLis(){try{localStorage.setItem('guitarrero-listas',JSON.stringify(LIS))}catch(e){alert('Este aparato no tiene lugar para guardar la lista.')}}
 function estrella(){const e=S&&LIS.some(l=>l.c.includes(S.id));$('guar').textContent=e?'★ Guardada':'☆ Guardar';$('guar').className=e?'si':''}
-function casillas(){$('lisc').innerHTML=LIS.map((l,i)=>`<label><input type="checkbox" data-i="${i}"${l.c.includes(S.id)?' checked':''}> ${esc(l.n)}</label>`).join('')}
-$('guar').onclick=()=>{casillas();$('nueva').value='';$('lis').showModal();document.querySelector('#lis .ok').focus()};
-$('lisc').onchange=e=>{const l=LIS[e.target.dataset.i];l.c=l.c.filter(i=>i!=S.id);if(e.target.checked)l.c.push(S.id);guardarLis();estrella()};
-document.querySelector('#lis form').onsubmit=e=>{e.preventDefault();const n=$('nueva').value.trim();if(!n)return;const l=LIS.find(q=>lim(q.n)==lim(n));if(!l)LIS.push({n,c:[S.id]});else if(!l.c.includes(S.id))l.c.push(S.id);$('nueva').value='';guardarLis();casillas();estrella()};
+let CUALES=[];
+const todas=l=>CUALES.every(i=>l.c.includes(i)),sumar=l=>CUALES.forEach(i=>{if(!l.c.includes(i))l.c.push(i)});
+function casillas(){$('lisc').innerHTML=LIS.map((l,i)=>`<label><input type="checkbox" data-i="${i}"${todas(l)?' checked':''}> ${esc(l.n)}</label>`).join('');
+ LIS.forEach((l,i)=>{$('lisc').querySelectorAll('input')[i].indeterminate=!todas(l)&&CUALES.some(c=>l.c.includes(c))})}
+function elegirLista(ids){CUALES=ids;casillas();$('nueva').value='';document.querySelector('#lis h2').textContent=ids.length>1?`¿Dónde guardo las ${ids.length}?`:'¿Dónde la guardo?';$('lis').showModal();document.querySelector('#lis .ok').focus()}
+$('guar').onclick=()=>elegirLista([S.id]);
+$('lisc').onchange=e=>{const l=LIS[e.target.dataset.i];if(e.target.checked)sumar(l);else l.c=l.c.filter(i=>!CUALES.includes(i));guardarLis();estrella()};
+document.querySelector('#lis form').onsubmit=e=>{e.preventDefault();const n=$('nueva').value.trim();if(!n)return;let l=LIS.find(q=>lim(q.n)==lim(n));if(!l)LIS.push(l={n,c:[]});sumar(l);$('nueva').value='';guardarLis();casillas();estrella()};
+$('lis').addEventListener('close',()=>{if($('inicio').hidden)return;if(MAR.length&&LIS.some(todas))desmarcar(true);quieto(misListas)});
+// Cambia algo del inicio sin que se mueva lo que la persona está mirando
+function quieto(f){const t=document.querySelector('.busca').getBoundingClientRect().bottom,a=[...document.querySelectorAll('#indice .lista a')].find(q=>q.getBoundingClientRect().bottom>t),y=a?.getBoundingClientRect().top;f();if(a&&y<innerHeight){const d=a.getBoundingClientRect().top-y;if(Math.abs(d)>1)scrollBy(0,d)}}
 document.querySelector('#lis .ok').onclick=()=>$('lis').close();$('lis').onclick=e=>{if(e.target==$('lis')){const r=$('lis').getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)$('lis').close()}};
 const fila=(c,l)=>`<li><a href="#${c.id}"${l===undefined?'':` data-l="${l}"`}><b>${esc(c.n)}</b><small>${esc(c.au.replace(/^(Letra y música|Autor(es|a)?): /,''))}</small><i>${c.k}</i></a></li>`;
 function misListas(){
- $('mis').innerHTML='<h2>Mis canciones</h2>'+(LIS.length==1&&!LIS[0].c.length?'<p style="margin:8px 0 0">Abrí una canción y tocá <b>☆ Guardar</b> para tenerla acá, a mano. También podés armar listas, por ejemplo para una peña.</p>':LIS.map((l,i)=>{const v=suyas(l),e=orden==i;
+ $('mis').innerHTML='<h2>Mis canciones</h2>'+(LIS.length==1&&!LIS[0].c.length?'<p style="margin:8px 0 0">Dejá apretado un título del índice, tocá los demás que quieras y después <b>Guardar</b>. También podés armar listas, por ejemplo para una peña. Quedan solo en este aparato.</p>':LIS.map((l,i)=>{const v=suyas(l),e=orden==i;
   return`<div class="cabl"><h3>${esc(l.n)} (${v.length})</h3>${e?`<button type="button" data-h="nombre" data-i="${i}">Cambiar nombre</button>${LIS.length>1?`<button type="button" data-h="borrar" data-i="${i}">Borrar lista</button>`:''}`:''}<button type="button" data-h="orden" data-i="${i}"${e?' class="lleno"':''}>${e?'Listo':'Ordenar'}</button></div>`+
-  (e?v.map((c,j)=>`<div class="mv"><b>${esc(c.n)}</b><button type="button" data-h="sube" data-i="${i}" data-c="${c.id}" aria-label="Subir ${esc(c.n)}"${j?'':' disabled'}>↑</button><button type="button" data-h="baja" data-i="${i}" data-c="${c.id}" aria-label="Bajar ${esc(c.n)}"${j<v.length-1?'':' disabled'}>↓</button><button type="button" data-h="saca" data-i="${i}" data-c="${c.id}" aria-label="Sacar ${esc(c.n)} de la lista">×</button></div>`).join(''):`<ul class="lista">${v.map(c=>fila(c,i)).join('')}</ul>`)}).join(''))}
+  (e?v.map((c,j)=>`<div class="mv"><b>${esc(c.n)}</b><button type="button" data-h="sube" data-i="${i}" data-c="${c.id}" aria-label="Subir ${esc(c.n)}"${j?'':' disabled'}>↑</button><button type="button" data-h="baja" data-i="${i}" data-c="${c.id}" aria-label="Bajar ${esc(c.n)}"${j<v.length-1?'':' disabled'}>↓</button><button type="button" data-h="saca" data-i="${i}" data-c="${c.id}" aria-label="Sacar ${esc(c.n)} de la lista">×</button></div>`).join(''):`<ul class="lista">${v.map(c=>fila(c,i)).join('')}</ul>`)}).join(''));marcas()}
 $('mis').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const i=+b.dataset.i,l=LIS[i],h=b.dataset.h,c=b.dataset.c;
  if(h=='orden')orden=orden==i?-1:i;
  else if(h=='nombre'){const n=prompt('Nombre de la lista',l.n)?.trim();if(!n)return;l.n=n.slice(0,40)}
@@ -496,6 +511,25 @@ $('mis').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const i=+
  else{const v=suyas(l).map(q=>q.id),j=v.indexOf(c);if(h=='saca')v.splice(j,1);else{const k=j+(h=='sube'?-1:1);[v[j],v[k]]=[v[k],v[j]]}l.c=v}
  guardarLis();misListas()};
 $('inicio').addEventListener('click',e=>{const a=e.target.closest('.lista a');if(a)desde=a.dataset.l===undefined?null:+a.dataset.l});$('glos').addEventListener('click',()=>desde=null);
+// ---- Marcar varias desde el índice: apretar una, tocar las demás y guardarlas juntas ----
+let MAR=[],apr=0,salta=false,px=0,py=0,dedo=false;
+const idDe=a=>decodeURIComponent(a.getAttribute('href').slice(1));
+function marcas(){const g=new Set(LIS.flatMap(l=>l.c)),on=MAR.length>0;$('inicio').classList.toggle('marca-on',on);
+ document.querySelectorAll('#inicio .lista a').forEach(a=>{const i=idDe(a),s=MAR.includes(i);a.classList.toggle('gu',g.has(i));a.classList.toggle('sel',s);if(on)a.setAttribute('aria-pressed',s);else a.removeAttribute('aria-pressed')});
+ $('marcadas').hidden=!on;document.querySelector('#marcadas b').textContent=MAR.length==1?'1 marcada':MAR.length+' marcadas'}
+function marcar(i){const antes=MAR.length;MAR=MAR.includes(i)?MAR.filter(q=>q!=i):[...MAR,i];
+ if(!antes&&MAR.length)history.pushState({marcas:1},'');if(antes&&!MAR.length&&history.state?.marcas)history.back();marcas()}
+function desmarcar(volver){if(!MAR.length)return;MAR=[];if(volver&&history.state?.marcas)history.back();marcas()}
+const apretada=a=>{clearTimeout(apr);apr=0;if(salta)return;salta=true;if(!MAR.includes(idDe(a)))marcar(idDe(a));navigator.vibrate?.(20)};
+$('inicio').addEventListener('pointerdown',e=>{clearTimeout(apr);apr=0;salta=false;dedo=e.pointerType!='mouse';const a=e.target.closest('.lista a');if(!a||e.button)return;px=e.clientX;py=e.clientY;apr=setTimeout(()=>apretada(a),500)});
+addEventListener('pointermove',e=>{if(apr&&Math.hypot(e.clientX-px,e.clientY-py)>10){clearTimeout(apr);apr=0}},{passive:true});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{clearTimeout(apr);apr=0}));
+$('inicio').addEventListener('contextmenu',e=>{const a=e.target.closest('.lista a');if(a&&dedo){e.preventDefault();apretada(a)}});
+$('inicio').addEventListener('dragstart',e=>{if(e.target.closest('.lista a'))e.preventDefault()});
+$('inicio').addEventListener('click',e=>{const a=e.target.closest('.lista a');if(!a||!salta&&!MAR.length)return;e.preventDefault();e.stopPropagation();if(salta){salta=false;return}marcar(idDe(a))},true);
+addEventListener('popstate',()=>{if(MAR.length)desmarcar()});
+$('sinm').onclick=()=>desmarcar(true);
+$('conm').onclick=()=>{if(LIS.length==1){CUALES=[...MAR];sumar(LIS[0]);guardarLis()}elegirLista([...MAR])};
 // ---- Saltar a cada ritmo ----
 const CORTO={'Carnavalitos y huaynos':'Carnavalitos','Chamamés, rasguidos dobles y litoraleñas':'Chamamés','Nueva canción chilena':'Chilena','Clásicos del rock nacional':'Rock nacional'};
 const saltos=document.querySelector('.saltos'),secs=()=>[...document.querySelectorAll('#mis,#indice .gr,#listas')].filter(q=>!q.hidden);
@@ -505,7 +539,7 @@ function marcarSalto(){if($('inicio').hidden)return;const t=document.querySelect
 saltos.onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=secs()[b.dataset.i];scrollTo(0,scrollY+q.getBoundingClientRect().top-document.querySelector('.busca').offsetHeight-8)};
 addEventListener('scroll',marcarSalto,{passive:true});
 function indice(){const q=lim($('buscar').value.trim()),v=CANCIONES.filter(c=>!q||c.busca.includes(q)),g=[...new Set(v.map(c=>c.g))];
- $('indice').innerHTML=g.map(t=>`<section class="gr"><h2>${t}</h2><ul class="lista">${v.filter(c=>c.g==t).map(c=>fila(c)).join('')}</ul></section>`).join('');$('nada').hidden=v.length>0;$('listas').hidden=$('mis').hidden=!!q;ponerSaltos()}
+ $('indice').innerHTML=g.map(t=>`<section class="gr"><h2>${t}</h2><ul class="lista">${v.filter(c=>c.g==t).map(c=>fila(c)).join('')}</ul></section>`).join('');$('nada').hidden=v.length>0;$('listas').hidden=$('mis').hidden=!!q;marcas();ponerSaltos()}
 // Donde dice «Estribillo (se repite)», escribe el estribillo entero. Solo al mostrarlo: las canciones guardadas no cambian
 function conEstribillo(cols){
  const ES=/^\s*\(?\s*(?:se repite\s+(?:el\s+)?)?estribillo\b/i,solo=x=>!x.replace(/estribillo|se repite|el\b|bis|x\s?\d|\d\s?veces|[\s().:]/gi,''),nac=x=>!x.replace(/\([^)]*\)/g,' ').replace(AC,' ').replace(/x\s?\d|[\s/↘↓↑↯X-]/g,'');
