@@ -18,6 +18,7 @@ const borrarCopia = () => { try { localStorage.removeItem(GUARDADO); } catch { /
 function mostrar(texto) {
   $('puerta').hidden = true; $('panel').hidden = true; $('libro').hidden = false; $('irpanel').hidden = !esProfe();
   if (esProfe()) mirar();
+  document.documentElement.dataset.profe = esProfe() ? '1' : '';
   if (!abierto) { abierto = true; iniciarLibro(JSON.parse(texto)); }
   dispatchEvent(new Event('resize'));
 }
