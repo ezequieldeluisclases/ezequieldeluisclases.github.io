@@ -90,11 +90,14 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 .tono{display:flex;align-items:center;gap:8px;flex:1 1 300px}
 .tono button{font-size:19px;padding:0 13px;background:var(--ac);color:var(--bg);white-space:nowrap}
 .tono select{font-size:22px;padding:0 8px;flex:1;text-align:center;text-align-last:center}
-.otros{display:flex;gap:8px}.otros button{padding:0 13px;white-space:nowrap}button:disabled{opacity:.4;cursor:default}
+@media(min-width:900px) and (min-height:501px){.cel{display:none}}.otros{display:flex;gap:8px}.otros button{padding:0 13px;white-space:nowrap}button:disabled{opacity:.4;cursor:default}
 #info{margin:12px 0 0;color:var(--sua);font-style:italic}
 #capo{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;padding:10px 14px;background:var(--barra);border-radius:10px}
 #capo span{flex:1 1 240px;line-height:1.35}#capo button{padding:0 14px}
 .volver-f{display:flex;justify-content:space-between;align-items:center;gap:12px}#guar{background:#fff;color:#8c1c2c;border-color:#8c1c2c;padding:0 14px;white-space:nowrap}#guar.si{background:#8c1c2c;color:#fff}
+/* En el celular la barra se esconde al leer y vuelve al tocar la letra o al subir un poco */
+@media(max-width:899px),(max-height:500px){.barra{transition:transform .2s,visibility .2s}.barra.fuera{transform:translateY(-102%);visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.barra{transition:none!important}}
 /* «Baja sola» va en la barra de arriba; mientras baja, sus controles ocupan el lugar de los otros botones y la letra queda libre */
 #baja{display:flex;gap:8px;align-items:center}#baja button{padding:0 18px;white-space:nowrap}#baja .v{width:52px;padding:0;font-size:24px}#baja span{min-width:6.2em;text-align:center;font-weight:700}
 @media(max-width:480px){#baja{flex:1 0 100%}#baja span{flex:1}.otros #orig,.otros #menos,.otros #mas,.otros .afinar,.otros #bajab,.otros #voz{padding:0 3px;font-size:15px}.otros #voz{flex:1 0 auto;min-width:0}}
@@ -135,7 +138,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <div class="inst" role="group" aria-label="Elegir el instrumento"></div>
 <p id="info" aria-live="polite"></p>
 <div id="capo" hidden><span id="capot"></span><button id="capob" type="button"></button></div>
-<p id="dos">Tocá dos veces seguidas un acorde de la letra para ver cómo se arma.</p>
+<p id="dos">Tocá dos veces seguidas un acorde de la letra para ver cómo se arma.<span class="cel"> Los botones de arriba se esconden al leer: tocá una vez la letra y vuelven.</span></p>
 <div class="scroll" id="marco"><div id="letra"></div></div>
 <h2 id="hd">Acordes</h2><p id="oir">Tocá un dibujo para escuchar el acorde.</p><div id="diag"></div><p id="opc" hidden>El círculo blanco dentro del dibujo es una nota opcional.</p>
 <div id="punt"><h2>Punteos</h2><p id="avp"></p><div id="pun"></div></div>
@@ -429,7 +432,7 @@ function ruta(){
  const h=decodeURIComponent(location.hash.slice(1)),s=CANCIONES.find(c=>c.id==h);$('inicio').hidden=!!s||h=='glosario';$('cancion').hidden=!s;$('glosario-v').hidden=h!='glosario';
  if(s){ultima=s.id;abrir(s)}else{parar();S=null}
  VOZ.boton();BAJA.boton();luz();
- if($('inicio').hidden){scrollTo(0,0);return}
+ if($('inicio').hidden){BARRA.ver();scrollTo(0,0);BARRA.y=0;return}
  misListas();scrollTo(0,yInd);document.querySelectorAll('.ult').forEach(a=>a.classList.remove('ult'));if(!ultima)return;
  const en=[...document.querySelectorAll('#inicio .lista a')].filter(a=>a.getAttribute('href')=='#'+ultima),a=en.find(a=>desde!==null&&a.dataset.l==desde)||en.find(a=>!a.dataset.l);if(!a)return;
  a.classList.add('ult');const q=a.getBoundingClientRect(),t=document.querySelector('.busca').offsetHeight;if(q.top<t||q.bottom>innerHeight)a.scrollIntoView({block:'center'})}
@@ -452,9 +455,21 @@ const BAJA={on:false,y:0,t:0,esp:0,dedo:false,
  arrancar(){cerrarPop();const b=document.querySelector('.barra').offsetHeight,l=$('marco').getBoundingClientRect(),fin=l.bottom<innerHeight*.6;this.esp=0;
   if(l.top>b+30||fin){scrollTo(0,scrollY+l.top-b-6);this.esp=performance.now()+3000}
   this.on=true;this.t=0;this.y=scrollY;this.boton();requestAnimationFrame(this.paso)},
- parar(){if(!this.on)return;this.on=false;this.boton()},
+ parar(){if(!this.on)return;this.on=false;this.boton();BARRA.ver()},
  boton(){const f=document.activeElement;$('baja').hidden=!this.on;document.querySelector('.otros').hidden=this.on;$('bajab').hidden=VOZ.on;if(this.on&&f==$('bajab'))$('parab').focus({preventScroll:true});if(!this.on&&$('baja').contains(f))$('bajab').focus({preventScroll:true});$('vel').textContent='Velocidad '+vel;$('lento').disabled=vel<=1;$('rapido').disabled=vel>=10},
  mas(d){vel=mem._vel=Math.max(1,Math.min(10,vel+d));this.boton();guardar()}};
+// ---- La barra de botones deja libre la pantalla mientras se lee ----
+const BARRA={e:document.querySelector('.barra'),y:0,ac:0,tm:0,q:0,
+ chica:()=>matchMedia('(max-width:899px),(max-height:500px)').matches,
+ pegada(){return this.e.parentElement.querySelector('.barra+*').getBoundingClientRect().top<-20},
+ ver(){clearTimeout(this.tm);this.ac=0;this.q=performance.now()+350;this.e.classList.remove('fuera');if(BAJA.on)this.tm=setTimeout(()=>this.sacar(),4000)},
+ sacar(){clearTimeout(this.tm);if(S&&this.chica()&&this.pegada())this.e.classList.add('fuera')},
+ mueve(){const d=scrollY-this.y;this.y=scrollY;if(!S||!d)return;if(performance.now()<this.q)return;if(!this.pegada()){this.e.classList.remove('fuera');return}
+  if(BAJA.on&&!BAJA.dedo)return;this.ac=d>0==this.ac>0?this.ac+d:d;
+  if(this.ac>30)this.sacar();else if(this.ac<-45&&!VOZ.on)this.ver()}};
+addEventListener('scroll',()=>BARRA.mueve(),{passive:true});
+$('marco').addEventListener('click',e=>{if(e.target.closest('.co')||!$('pop').hidden)return;BARRA.e.classList.contains('fuera')?BARRA.ver():BARRA.sacar()});
+['click','focusin'].forEach(t=>BARRA.e.addEventListener(t,()=>BARRA.ver()));
 $('bajab').onclick=()=>BAJA.arrancar();$('parab').onclick=()=>BAJA.parar();$('lento').onclick=()=>BAJA.mas(-1);$('rapido').onclick=()=>BAJA.mas(1);
 let td;addEventListener('touchstart',e=>{if(!e.target.closest?.('.barra')){clearTimeout(td);BAJA.dedo=true}},{passive:true});['touchend','touchcancel'].forEach(t=>addEventListener(t,()=>{clearTimeout(td);td=setTimeout(()=>BAJA.dedo=false,700)},{passive:true}));
 // ---- Mis canciones: listas propias, guardadas en cada aparato ----
