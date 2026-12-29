@@ -95,8 +95,9 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 #capo{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;padding:10px 14px;background:var(--barra);border-radius:10px}
 #capo span{flex:1 1 240px;line-height:1.35}#capo button{padding:0 14px}
 .volver-f{display:flex;justify-content:space-between;align-items:center;gap:12px}#guar{background:#fff;color:#8c1c2c;border-color:#8c1c2c;padding:0 14px;white-space:nowrap}#guar.si{background:#8c1c2c;color:#fff}
-#cancion>main{padding-bottom:64px}#baja{position:fixed;z-index:4;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:6px;align-items:center;padding:6px;background:var(--barra);border:2px solid var(--ac);border-radius:16px;box-shadow:0 3px 14px #0004}
-#baja button{padding:0 14px;white-space:nowrap}#baja .v{width:46px;padding:0;font-size:22px}#baja span{min-width:5.6em;text-align:center;font-weight:700;line-height:1.1;font-size:15px}
+/* «Baja sola» va en la barra de arriba; mientras baja, sus controles ocupan el lugar de los otros botones y la letra queda libre */
+#baja{display:flex;gap:8px;align-items:center}#baja button{padding:0 18px;white-space:nowrap}#baja .v{width:52px;padding:0;font-size:24px}#baja span{min-width:6.2em;text-align:center;font-weight:700}
+@media(max-width:480px){#baja{flex:1 0 100%}#baja span{flex:1}.otros #orig,.otros #menos,.otros #mas,.otros .afinar,.otros #bajab,.otros #voz{padding:0 3px;font-size:15px}.otros #voz{flex:1 0 auto;min-width:0}}
 #lis{width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--ac);border-radius:16px;background:var(--bg);color:var(--ink);padding:18px}#lis::backdrop{background:#000a}#lis h2{font:700 23px/1.2 Alegreya,serif;color:var(--ac);margin:0 0 6px}
 #lis label{display:flex;gap:12px;align-items:center;min-height:48px;font-size:19px;border-bottom:1px solid var(--lin)}#lis input[type=checkbox]{min-height:0;width:24px;height:24px;accent-color:var(--ac)}#lis form{display:flex;gap:8px;margin-top:14px}#lis form input{flex:1;padding:0 12px;color:var(--ink)}#lis form button{padding:0 14px}#lis .ok{width:100%;margin-top:12px}
 .scroll{overflow-x:auto}
@@ -127,7 +128,8 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <header class="cab" id="cab"><div class="in"><div class="volver-f"><a class="volver" href="#indice">← Índice</a><button id="guar" type="button"></button></div><h1 id="tit"></h1><p id="aut"></p><p class="r" id="rit"></p></div></header>
 <div class="barra"><div class="in">
 <div class="tono"><button id="bajar" type="button" aria-label="Bajar medio tono">▼ Bajar</button><select id="clave" aria-label="Elegir la tonalidad"></select><button id="subir" type="button" aria-label="Subir medio tono">▲ Subir</button></div>
-<div class="otros"><button id="orig" type="button"><span>Tono </span>original</button><button id="menos" type="button" aria-label="Letra más chica">A−</button><button id="mas" type="button" aria-label="Letra más grande">A+</button><button class="afinar" type="button">Afinar</button><button id="voz" type="button" hidden>Seguir mi voz</button></div>
+<div class="otros"><button id="orig" type="button"><span>Tono </span>original</button><button id="menos" type="button" aria-label="Letra más chica">A−</button><button id="mas" type="button" aria-label="Letra más grande">A+</button><button class="afinar" type="button">Afinar</button><button id="bajab" type="button" aria-label="Que la letra baje sola">Baja sola</button><button id="voz" type="button" hidden aria-label="Seguir mi voz">Seguir mi voz</button></div>
+<div id="baja" role="group" aria-label="La letra baja sola" hidden><button class="v" id="lento" type="button" aria-label="Más lento">−</button><span id="vel" aria-live="polite"></span><button class="v" id="rapido" type="button" aria-label="Más rápido">+</button><button class="lleno" id="parab" type="button">Parar</button></div>
 </div></div>
 <main class="in">
 <div class="inst" role="group" aria-label="Elegir el instrumento"></div>
@@ -141,7 +143,6 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <div id="his"><h2>La historia</h2><div id="hist"></div></div>
 <div id="pop" role="dialog" aria-label="Cómo se arma el acorde" hidden><div id="popd"></div><button id="popx" type="button" aria-label="Cerrar">×</button></div>
 <div id="vozm" role="status" hidden><p id="vozt"></p><button id="vozi" type="button" hidden>Copiar informe</button><button id="vozx" type="button">Cerrar</button></div><p id="lug" hidden style="margin:22px 0 -10px;color:var(--sua)"></p><nav class="nav" aria-label="Otras canciones"><a id="ant"></a><a id="sig" style="text-align:right"></a></nav>
-<div id="baja" role="group" aria-label="Que la letra baje sola"><button class="v" id="lento" type="button" aria-label="Más lento">−</button><span id="vel" aria-live="polite"></span><button class="v" id="rapido" type="button" aria-label="Más rápido">+</button><button class="lleno" id="bajab" type="button"></button></div>
 <dialog id="lis" aria-label="Guardar la canción"><h2>¿Dónde la guardo?</h2><div id="lisc"></div><form><input id="nueva" maxlength="40" placeholder="Nueva lista (ej.: Peña)" aria-label="Nombre de la lista nueva" autocomplete="off"><button>Crear</button></form><button class="ok lleno" type="button">Listo</button></dialog>
 </main></div>
 <style>#glos{columns:2 320px;column-gap:34px}#glos p{margin:0 0 7px;break-inside:avoid;line-height:1.35}#glos h2{font:700 24px Alegreya,serif;color:var(--verde);margin:6px 0 4px;break-after:avoid}#glos b{color:var(--ac)}</style>
@@ -339,7 +340,7 @@ const VOZ={on:false,W:[],V:[],rep:[],p:0,vuelta:-1,ut:null,rec:null,vivo:false,u
  linea(){const b=document.querySelector('.barra').getBoundingClientRect(),a=Math.max(0,Math.min(b.bottom,b.height));return a+(innerHeight-a)*.3},
  // Si la persona corre la letra con el dedo, sigue desde el verso que quedó a la altura de lectura
  dedo(){if(!this.on)return;if(this.y0===undefined)this.y0=this.yq??scrollY;clearTimeout(this.td);this.td=setTimeout(()=>{const d=Math.abs(scrollY-this.y0);this.y0=undefined;if(d<70||!this.on)return;const l=this.linea();let m=1e9,b=this.V[0];for(const v of this.V){const y=Math.abs(v.d.getBoundingClientRect().top-l);if(y<m){m=y;b=v}}this.p=b.i;this.vuelta=-1;this.ut=null;this.marcar(false)},700)},
- boton(){const b=$('voz'),a=this.on;b.hidden=!S||document.documentElement.dataset.profe!='1';b.classList.toggle('lleno',a);b.setAttribute('aria-pressed',a);b.textContent=a?(this.vivo?'Te escucho':'Un momento…'):'Seguir mi voz';b.title=a?'Tocá para parar':'';BAJA.boton()},
+ boton(){const b=$('voz'),a=this.on;b.hidden=!S||document.documentElement.dataset.profe!='1';b.classList.toggle('lleno',a);b.setAttribute('aria-pressed',a);b.textContent=a?(this.vivo?'Te escucho':'Un momento…'):innerWidth<=480?'Mi voz':'Seguir mi voz';b.title=a?'Tocá para parar':'';BAJA.boton()},
  decir(t,inf){$('vozt').textContent=t||'';$('vozi').hidden=!inf;$('vozm').hidden=!t},
  arrancar(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){this.decir('Este navegador no puede escuchar. En Android o en la computadora, abrí el cancionero en Chrome; en iPhone, en Safari.');return}
   cerrarPop();parar();this.on=true;this.preparar();this.ut=null;this.vuelta=-1;this.reg=[];this.med='';this.cta={arranques:0,sonido:0,voz:0};this.avisos={};this.fin=0;this.ini=Date.now();BAJA.parar();
@@ -452,10 +453,10 @@ const BAJA={on:false,y:0,t:0,esp:0,dedo:false,
   if(l.top>b+30||fin){scrollTo(0,scrollY+l.top-b-6);this.esp=performance.now()+3000}
   this.on=true;this.t=0;this.y=scrollY;this.boton();requestAnimationFrame(this.paso)},
  parar(){if(!this.on)return;this.on=false;this.boton()},
- boton(){$('baja').hidden=!S||VOZ.on;$('bajab').textContent=this.on?'Parar':'▼ Que baje sola';['lento','rapido','vel'].forEach(i=>$(i).hidden=!this.on);$('vel').textContent='Velocidad '+vel;$('lento').disabled=vel<=1;$('rapido').disabled=vel>=10},
+ boton(){const f=document.activeElement;$('baja').hidden=!this.on;document.querySelector('.otros').hidden=this.on;$('bajab').hidden=VOZ.on;if(this.on&&f==$('bajab'))$('parab').focus({preventScroll:true});if(!this.on&&$('baja').contains(f))$('bajab').focus({preventScroll:true});$('vel').textContent='Velocidad '+vel;$('lento').disabled=vel<=1;$('rapido').disabled=vel>=10},
  mas(d){vel=mem._vel=Math.max(1,Math.min(10,vel+d));this.boton();guardar()}};
-$('bajab').onclick=()=>BAJA.on?BAJA.parar():BAJA.arrancar();$('lento').onclick=()=>BAJA.mas(-1);$('rapido').onclick=()=>BAJA.mas(1);
-let td;addEventListener('touchstart',e=>{if(!e.target.closest?.('#baja')){clearTimeout(td);BAJA.dedo=true}},{passive:true});['touchend','touchcancel'].forEach(t=>addEventListener(t,()=>{clearTimeout(td);td=setTimeout(()=>BAJA.dedo=false,700)},{passive:true}));
+$('bajab').onclick=()=>BAJA.arrancar();$('parab').onclick=()=>BAJA.parar();$('lento').onclick=()=>BAJA.mas(-1);$('rapido').onclick=()=>BAJA.mas(1);
+let td;addEventListener('touchstart',e=>{if(!e.target.closest?.('.barra')){clearTimeout(td);BAJA.dedo=true}},{passive:true});['touchend','touchcancel'].forEach(t=>addEventListener(t,()=>{clearTimeout(td);td=setTimeout(()=>BAJA.dedo=false,700)},{passive:true}));
 // ---- Mis canciones: listas propias, guardadas en cada aparato ----
 let LIS=[],desde=null,orden=-1;
 try{const l=JSON.parse(localStorage.getItem('guitarrero-listas'));if(Array.isArray(l))LIS=l.filter(q=>q&&typeof q.n=='string'&&Array.isArray(q.c))}catch(e){}

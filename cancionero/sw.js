@@ -1,5 +1,5 @@
 // Guarda la página (no las canciones) para que abra sin internet; con internet siempre busca primero lo nuevo
-const C = 'cancionero-23', F = ['./', 'index.html', 'entrada.js?v=4', 'afinador.js?v=1', 'config.js', 'tapa.jpg', 'manifest.json', 'icono-192.png',
+const C = 'cancionero-24', F = ['./', 'index.html', 'entrada.js?v=4', 'afinador.js?v=1', 'config.js', 'tapa.jpg', 'manifest.json', 'icono-192.png',
   'letras/inconsolata-latin-700-normal.woff2', 'letras/alegreya-latin-400-normal.woff2', 'letras/alegreya-latin-700-normal.woff2', 'letras/alegreya-latin-400-italic.woff2', 'letras/archivo-black-latin-400-normal.woff2'];
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))); });
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('cancionero-') && n !== C).map(n => caches.delete(n)))).then(() => clients.claim())));
