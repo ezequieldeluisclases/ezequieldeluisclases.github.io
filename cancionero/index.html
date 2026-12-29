@@ -132,6 +132,8 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 function iniciarLibro({CANCIONES,FONDOS,GLOSARIO,FUENTES}){
 // Las hojas con ritmo «Cumbia» van en su propia sección, con el fondo 5
 CANCIONES.forEach(c=>{if(/^cumbia$/i.test((c.r||'').trim())){c.g='Cumbia';if(FONDOS[5])c.b=5}});
+// Enlaces para los temas que todavía no lo tienen cargado; si el documento trae uno, vale ese
+{const Y={'desde-la-orilla':['54fRkH_51rY','Charagua'],'meta-huaynito':['B6TGB7J_A_c','Charagua'],'el-aguilareno':['8wbB_OFSWz0','Tomás Lipán'],'cuando-nada-te-debia':['WeV00p0PBgo','Jorge Cafrune']};CANCIONES.forEach(c=>{const y=Y[c.id];if(y&&!c.yt){c.yt='https://youtu.be/'+y[0];c.it=y[1]}})}
 // El glosario apunta por posición: se resuelve antes de ordenar
 GLOSARIO=GLOSARIO.map(q=>q.length<3?q:[q[0],q[1],q[2].map(i=>CANCIONES[i]).filter(Boolean)]);
 // Los ritmos quedan en su orden y, dentro de cada uno, las canciones van de la A a la Z
