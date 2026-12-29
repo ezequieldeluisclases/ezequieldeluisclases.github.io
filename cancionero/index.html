@@ -39,6 +39,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <style>
 #puerta{min-height:100vh;background:#e9b26a url(tapa.jpg) 60% 30%/cover;display:grid;align-items:end}
 #puerta .caja{background:var(--bg);width:min(460px,calc(100% - 32px));margin:42vh auto 32px;padding:20px 22px;border-radius:14px;border-bottom:6px solid var(--ac)}
+@media(min-width:960px){#puerta .caja{margin:auto auto 32px max(32px,6vw)}}
 #puerta h1{color:var(--ac);font-size:32px}#puerta p{margin:10px 0}#puerta button,#puerta .bot{width:100%;font-size:19px;padding:8px 14px;margin-top:8px}
 .lleno{background:var(--ac)!important;color:var(--bg)!important}.bot{display:grid;place-items:center;min-height:46px;border-radius:10px;border:2px solid var(--ac);color:var(--ac);font-weight:700;text-decoration:none;text-align:center}
 .chico{font-size:15px;color:var(--sua)}
