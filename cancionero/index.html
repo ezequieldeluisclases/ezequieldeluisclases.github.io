@@ -62,7 +62,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <div id="libro" hidden>
 <button id="hay" class="lleno" type="button" hidden></button>
 <div id="inicio">
-<header class="tapa"><div class="in"><h1>Cancionero<br>guitarrero</h1><p>39 canciones con acordes para guitarra, charango, ronroco y piano</p></div></header>
+<header class="tapa"><div class="in"><h1>Cancionero<br>guitarrero</h1><p><span id="cuantas"></span>canciones con acordes para guitarra, charango, ronroco y piano</p></div></header>
 <div class="busca"><div class="in"><input id="buscar" type="search" placeholder="Buscar por título, autor o un verso" aria-label="Buscar canción" autocomplete="off"></div></div>
 <main class="in"><p class="insl">¿Qué instrumento tocás?</p><div class="inst" role="group" aria-label="Elegir el instrumento"></div><div id="indice"></div><p id="nada" hidden>No encontré ninguna canción con eso. Probá con otra palabra.</p><p style="margin-top:22px"><a href="#glosario"><b>Glosario</b></a>: palabras del monte, del río, del campo y del quichua que aparecen en las letras.</p></main>
 </div>
@@ -129,8 +129,12 @@ m:[[x,3,5,5,4,3],[x,4,6,6,5,4],[x,x,0,2,3,1],[x,6,8,8,7,6],[0,2,2,0,0,0],[1,3,3,
 7:[[x,3,2,3,1,0],[x,4,6,4,6,4],[x,x,0,2,1,2],[x,6,8,6,8,6],[0,2,0,1,0,0],[1,3,1,2,1,1],[2,4,2,3,2,2],[3,2,0,0,0,1],[4,6,4,5,4,4],[x,0,2,0,2,0],[x,1,3,1,3,1],[x,2,1,2,0,2]],
 maj7:[[3,3,2,0,0,0],[x,4,3,1,1,1],[x,x,0,2,2,2],[x,x,1,3,3,3],[0,2,1,1,0,0],[x,x,3,2,1,0],[2,4,3,3,2,2],[3,2,0,0,0,2],[4,6,5,5,4,4],[x,0,2,1,2,0],[x,1,3,2,3,1],[x,2,4,3,4,2]],
 m9:[[x,3,5,7,4,3],[x,4,6,8,5,4],[x,x,3,2,3,0],[x,x,4,3,4,1],[0,2,4,0,0,0],[x,x,6,5,6,3],[x,x,7,6,7,4],[x,x,8,7,8,5],[x,x,9,8,9,6],[x,0,2,4,1,0],[x,1,3,5,2,1],[x,2,4,6,3,2]],
-'m/':[[6,x,5,5,4,3],[7,x,6,6,5,4],[x,3,0,2,3,1],[x,4,1,3,4,2],[x,x,0,0,0,0],[x,x,1,1,1,1],[0,4,4,2,2,2],[1,x,0,3,3,3],[2,x,1,4,4,4],[3,0,2,2,1,0],[4,1,3,3,2,1],[x,0,4,4,3,2]]};
-const R='DO#|RE#|FA#|SOL#|SIb|DO|RE|MI|FA|SOL|LA|SI',RT=new RegExp(R,'g'),AC=new RegExp(`(${R})(maj7|m9|m7|m|7)?(/(?:${R}))?`,'g'),UN=new RegExp(`^(${R})(maj7|m9|m7|m|7)?(/(?:${R}))?$`);
+'m/':[[6,x,5,5,4,3],[7,x,6,6,5,4],[x,3,0,2,3,1],[x,4,1,3,4,2],[x,x,0,0,0,0],[x,x,1,1,1,1],[0,4,4,2,2,2],[1,x,0,3,3,3],[2,x,1,4,4,4],[3,0,2,2,1,0],[4,1,3,3,2,1],[x,0,4,4,3,2]],
+m7:[[x,3,5,3,4,3],[x,4,6,4,5,4],[x,x,0,2,1,1],[x,6,8,6,7,6],[0,2,0,0,0,0],[1,3,1,1,1,1],[2,4,2,2,2,2],[3,5,3,3,3,3],[4,6,4,4,4,4],[x,0,2,0,1,0],[x,1,3,1,2,1],[x,2,4,2,3,2]],
+dim:[[x,3,4,5,4,x],[x,4,5,6,5,x],[x,x,0,1,3,1],[x,x,1,2,4,2],[0,1,2,0,x,x],[1,2,3,1,x,x],[2,3,4,2,x,x],[3,4,5,3,x,x],[4,5,6,4,x,x],[x,0,1,2,1,x],[x,1,2,3,2,x],[x,2,3,2,3,0]],
+dim7:[[x,3,4,2,4,x],[x,4,5,3,5,x],[x,x,0,1,0,1],[x,x,1,2,1,2],[0,1,2,0,2,0],[x,x,3,4,3,4],[2,x,1,2,1,x],[3,x,2,3,2,x],[4,x,3,4,3,x],[x,0,1,2,1,2],[x,1,2,0,2,x],[x,2,3,1,3,x]],
+9:[[x,3,2,0,3,0],[x,4,3,1,4,1],[x,x,0,2,3,0],[x,6,5,3,6,3],[0,2,2,1,0,2],[x,x,3,2,1,3],[x,x,4,3,2,4],[3,2,0,2,0,3],[4,3,1,3,1,x],[x,0,2,4,2,0],[x,1,3,5,3,1],[x,2,4,6,4,2]]};
+const R='DO#|RE#|FA#|SOL#|SIb|DO|RE|MI|FA|SOL|LA|SI',RT=new RegExp(R,'g'),AC=new RegExp(`(${R})(maj7|m9|m7|m|dim7|dim|9|7)?(/(?:${R}))?`,'g'),UN=new RegExp(`^(${R})(maj7|m9|m7|m|dim7|dim|9|7)?(/(?:${R}))?$`);
 const $=i=>document.getElementById(i),mod=n=>((n%12)+12)%12,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),lim=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let mem={},tam=0,S=null,orig=0,suf='',semi=0,capo=0,usados=[];
 try{mem=JSON.parse(localStorage.getItem('guitarrero')||'{}')||{};tam=+mem._tam||0}catch(e){}
@@ -161,7 +165,10 @@ m:[[0,3,3,3,3],[1,1,0,4,0],[2,2,1,0,1],[3,3,2,1,2],[0,4,0,2,0],[1,0,1,3,1],[2,1,
 7:[[0,0,0,1,0],[1,1,1,2,1],[2,0,2,0,2],[3,1,3,1,3],[1,2,0,2,0],[2,3,1,0,1],[3,1,2,1,0],[0,2,1,2,3],[1,3,2,3,4],[0,1,0,0,0],[1,2,1,1,1],[4,3,2,0,0]],
 maj7:[[0,0,0,2,0],[1,1,1,3,1],[2,2,2,4,2],[3,3,3,5,3],[1,3,0,2,0],[0,0,1,0,0],[3,1,2,1,1],[0,2,2,2,2],[x,3,4,3,3],[1,1,0,0,0],[2,2,1,1,1],[3,3,2,2,2]],
 m9:[[5,3,3,5,3],[1,3,0,4,0],[2,2,1,0,0],[3,3,2,1,1],[0,4,2,2,0],[1,0,3,3,1],[2,1,4,0,2],[2,2,3,1,3],[3,3,4,2,4],[2,0,0,2,0],[3,1,1,3,1],[4,2,2,4,2]],
-m7:[[3,3,3,3,3],[1,1,0,2,0],[0,2,1,0,1],[6,6,6,6,6],[0,2,0,2,0],[1,3,1,3,1],[2,1,2,0,0],[0,2,1,1,1],[1,3,2,2,2],[2,0,0,0,3],[1,1,1,1,1],[2,2,2,2,2]]};
+m7:[[3,3,3,3,3],[1,1,0,2,0],[0,2,1,0,1],[6,6,6,6,6],[0,2,0,2,0],[1,3,1,3,1],[2,1,2,0,0],[0,2,1,1,1],[1,3,2,2,2],[2,0,0,0,3],[1,1,1,1,1],[2,2,2,2,2]],
+dim:[[x,3,2,3,2],[0,4,0,4,0],[x,5,4,5,4],[2,3,2,0,2],[0,2,0,1,0],[1,3,1,2,1],[2,0,2,0,2],[0,1,3,1,3],[4,2,4,2,4],[5,3,5,3,5],[3,1,0,1,0],[4,2,1,0,0]],
+dim7:[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>[[2,3,2,3,2],[0,1,0,1,0],[1,2,1,2,1]][i%3]),
+9:[[0,2,0,3,0],[1,3,1,4,1],[2,2,2,0,0],[0,3,1,1,1],[4,4,2,2,4],[0,0,1,0,1],[1,1,2,1,2],[2,2,3,2,3],[3,3,4,3,4],[2,1,0,2,0],[3,2,1,3,1],[4,3,2,4,2]]};
 // El ronroco está una cuarta más grave que el charango: cada forma da el acorde cinco semitonos más abajo
 const RO={};for(const t in CH)RO[t]=CH[t].map((_,i)=>CH[t][(i+5)%12]);
 RO.m[9]=[0,2,1,0,1];RO[''][10]=[0,3,3,1,3];RO[7][10]=[3,3,3,4,3];
@@ -175,7 +182,7 @@ let ins=INS[mem._inst]?mem._inst:'guitarra';
 const gui=()=>ins=='guitarra',PU=/\(?\b[1-6]\d(?: [1-6]\d)+\b\)?/g,limp=s=>gui()?s:s.replace(PU,m=>' '.repeat(m.length));
 // En charango y ronroco el acorde con bajo se nombra sin la barra: LAm/SOL pasa a LAm7
 const BJ=new RegExp(`(${R})m/(${R})`,'g'),nom=s=>ins=='charango'||ins=='ronroco'?s.replace(BJ,'$1m7'):s;
-const IV={'':[0,4,7],m:[0,3,7],7:[0,4,7,10],maj7:[0,4,7,11],m9:[0,3,7,14],m7:[0,3,7,10]};
+const IV={'':[0,4,7],m:[0,3,7],7:[0,4,7,10],maj7:[0,4,7,11],m9:[0,3,7,14],m7:[0,3,7,10],dim:[0,3,6],dim7:[0,3,6,9],9:[0,4,7,14]};
 function teclado(no){
  const[,r,t,b]=UN.exec(no),ra=N.indexOf(r),v=IV[t||''].map(i=>ra+i);
  if(b){const q=N.indexOf(b.slice(1));v.unshift(q>ra?q-12:q);if(v[0]<0)v.forEach((_,i)=>v[i]+=12)}
@@ -264,7 +271,7 @@ $('subir').onclick=()=>ir(semi+1);$('bajar').onclick=()=>ir(semi-1);$('orig').on
 $('capob').onclick=e=>{capo=+e.target.dataset.c;pintar()};
 $('mas').onclick=()=>{tam++;letra();guardar()};$('menos').onclick=()=>{tam--;letra();guardar()};
 $('buscar').oninput=indice;addEventListener('resize',letra);addEventListener('hashchange',ruta);document.fonts?.ready.then(letra);
-indice();ruta();
+$('cuantas').textContent=CANCIONES.length+' ';indice();ruta();
 }
 </script>
 <script type="module" src="entrada.js?v=3"></script>
