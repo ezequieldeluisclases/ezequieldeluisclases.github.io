@@ -64,7 +64,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <div id="inicio">
 <header class="tapa"><div class="in"><h1>Cancionero<br>guitarrero</h1><p><span id="cuantas"></span>canciones con acordes para guitarra, charango, ronroco y piano</p></div></header>
 <div class="busca"><div class="in"><input id="buscar" type="search" placeholder="Buscar por título, autor o un verso" aria-label="Buscar canción" autocomplete="off"></div></div>
-<main class="in"><p class="insl">¿Qué instrumento tocás?</p><div class="inst" role="group" aria-label="Elegir el instrumento"></div><div id="indice"></div><p id="nada" hidden>No encontré ninguna canción con eso. Probá con otra palabra.</p><p style="margin-top:22px"><a href="#glosario"><b>Glosario</b></a>: palabras del monte, del río, del campo y del quichua que aparecen en las letras.</p></main>
+<main class="in"><p class="insl">¿Qué instrumento tocás?</p><div class="inst" role="group" aria-label="Elegir el instrumento"></div><div id="indice"></div><p id="nada" hidden>No encontré ninguna canción con eso. Probá con otra palabra.</p><p style="margin-top:22px"><a href="#glosario"><b>Glosario</b></a>: palabras del monte, del río, del campo y del quichua que aparecen en las letras.</p><section class="gr" id="listas"><h2>Listas para escuchar</h2><p>Todas las canciones del cancionero, una atrás de otra. Pueden estar en otro tono.</p><ul id="pls"></ul></section></main>
 </div>
 <style>
 .cab{background:#efe9d9 right bottom/cover;color:#2b1420}
@@ -103,6 +103,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 #pun{display:flex;flex-wrap:wrap;gap:6px 24px}#avp{margin:0 0 8px}
 #his p{margin:0 0 8px;max-width:66ch}.esc{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .esc[hidden]{display:none}.nav{display:flex;justify-content:space-between;gap:16px;margin-top:18px}.nav a{min-height:44px;display:flex;align-items:center;font-weight:700;line-height:1.2}
+#listas{margin-top:34px}#listas p{margin:10px 0 4px}#pls{list-style:none;margin:0;padding:0}#pls div{flex:1;min-width:0}#pls li{display:flex;align-items:center;justify-content:space-between;gap:4px 14px;padding:8px 2px;border-bottom:1px solid var(--lin)}#pls b{font-size:19px;line-height:1.2}#pls small{display:block;color:var(--sua);font-size:15px}#pls span{display:flex;gap:18px}#pls a{min-height:44px;display:inline-flex;align-items:center;font-weight:700}
 </style>
 <div id="cancion" hidden>
 <header class="cab" id="cab"><div class="in"><a class="volver" href="#indice">← Índice</a><h1 id="tit"></h1><p id="aut"></p><p class="r" id="rit"></p></div></header>
@@ -132,8 +133,10 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 function iniciarLibro({CANCIONES,FONDOS,GLOSARIO,FUENTES}){
 // Las hojas con ritmo «Cumbia» van en su propia sección, con el fondo 5
 CANCIONES.forEach(c=>{if(/^cumbia$/i.test((c.r||'').trim())){c.g='Cumbia';if(FONDOS[5])c.b=5}});
-// Enlaces para los temas que todavía no lo tienen cargado; si el documento trae uno, vale ese
-{const Y={'desde-la-orilla':['54fRkH_51rY','Charagua'],'meta-huaynito':['B6TGB7J_A_c','Charagua'],'el-aguilareno':['8wbB_OFSWz0','Tomás Lipán'],'cuando-nada-te-debia':['WeV00p0PBgo','Jorge Cafrune']};CANCIONES.forEach(c=>{const y=Y[c.id];if(y&&!c.yt){c.yt='https://youtu.be/'+y[0];c.it=y[1]}})}
+// Enlaces para los temas sin video, o que solo tienen una búsqueda; si el documento trae un video, vale ese
+{const Y={'desde-la-orilla':['54fRkH_51rY','Charagua'],'meta-huaynito':['B6TGB7J_A_c','Charagua'],'el-aguilareno':['_89DvrdX5Oc','Tomás Lipán'],'cuando-nada-te-debia':['WeV00p0PBgo','Jorge Cafrune']},
+B={"la-jardinera":"9SKUGIRZ_Us","volver-a-los-17":"7fAmhWIUN5w","rin-del-angelito":"RTCZy08VF7I","arauco-tiene-una-pena":"7XhPb1WPDgo","la-exiliada-del-sur":"f03NuErDCcs","que-dira-el-santo-padre":"rsCRv8w90c8","plegaria-a-un-labrador":"jmUnNbAKPNE","el-aparecido":"sZrhYME1H74","lo-unico-que-tengo":"NoE991u5gig","ni-chicha-ni-limona":"rX_NFOLYxb8","cancion-para-mi-muerte":"1Zjm0uh8oeA","bienvenidos-al-tren":"5i-ZV_AIQoc","necesito":"kA2NW3WwFDY","el-tuerto-y-los-ciegos":"7RuccZPPkok","rezo-por-vos":"iTA75Z6E4eA","promesas-sobre-el-bidet":"WXIfT-dQtCo","plegaria-para-un-nino-dormido":"9LvFHvHzglo","todas-las-hojas-son-del-viento":"kHUrr8ZHe7U","costumbres-argentinas":"J0xdIDXd2Tw","mil-horas":"1To_Wz5RWi0","lunes-por-la-madrugada":"NnlN6LY0Gsk","persiana-americana":"LalPz4lIZYk","el-amor-despues-del-amor":"knvgOdKPaMQ","d-l-g":"z-GyfF9NAXk","en-el-pais-de-la-libertad":"M0aAL-TncgA","solo-le-pido-a-dios":"x5PJoP9x-Ys","carito":"XThgiH-sOC0","cinco-siglos-igual":"5xYY-1plZmQ","la-memoria":"nS6IWj3XJDQ","el-desembarco":"CgYTc-fxr4o","halleluja":"jpI1oxJUQNk","cola-de-amor":"i8FSJob5L74","los-chacareros-de-dragones":"EV8ouTEwfsQ","canto-en-la-rama":"75rv8qDhwmo","jijiji":"CnJqYsSOgfg","el-pibe-de-los-astilleros":"DRf5Nzgq3Lk","balada-del-diablo-y-la-muerte":"VC5NaNsR7-8","par-mil":"Z_tHBX0mj1s","spaghetti-del-rock":"cdzpf_T2qaA","flaca":"UCF9oHXhDMU","siguiendo-la-luna":"94J9VrY9QBA","la-guitarra":"ID-iJOw9rLo","algun-lugar-encontrare":"BaS5Vggkxgk","te-quiero-igual":"lBPr7Uio1Tc","loco":"D8GP_LsGKcM","bicho-de-ciudad":"BpG_jF12CQQ","vine-hasta-aqui":"xN05L7g_jTY","como-un-cuento":"2hcbrxkBXGs","que-ves":"n_t8_OO58GM","el-loco":"a2cKv33Gkks","loco-un-poco":"Wde08ujtR4g","loco-tu-forma-de-ser":"fgXDHQm5eq4","madre-hay-una-sola":"AWYJmvTrEWk"};
+CANCIONES.forEach(c=>{const y=Y[c.id];if(y&&!c.yt){c.yt='https://youtu.be/'+y[0];c.it=y[1]}else if(B[c.id]&&(!c.yt||/\/results\?/.test(c.yt)))c.yt='https://youtu.be/'+B[c.id]})}
 // El glosario apunta por posición: se resuelve antes de ordenar
 GLOSARIO=GLOSARIO.map(q=>q.length<3?q:[q[0],q[1],q[2].map(i=>CANCIONES[i]).filter(Boolean)]);
 // Los ritmos quedan en su orden y, dentro de cada uno, las canciones van de la A a la Z
@@ -370,7 +373,7 @@ function abrir(s){
 }
 function ruta(){VOZ.apagar();VOZ.decir('');cerrarPop();const h=decodeURIComponent(location.hash.slice(1)),s=CANCIONES.find(c=>c.id==h);$('inicio').hidden=!!s||h=='glosario';$('cancion').hidden=!s;$('glosario-v').hidden=h!='glosario';if(s)abrir(s);else{parar();S=null}VOZ.boton();scrollTo(0,0)}
 function indice(){const q=lim($('buscar').value.trim()),v=CANCIONES.filter(c=>!q||c.busca.includes(q)),g=[...new Set(v.map(c=>c.g))];
- $('indice').innerHTML=g.map(t=>`<section class="gr"><h2>${t}</h2><ul class="lista">${v.filter(c=>c.g==t).map(c=>`<li><a href="#${c.id}"><b>${esc(c.n)}</b><small>${esc(c.au.replace(/^(Letra y música|Autor(es|a)?): /,''))}</small><i>${c.k}</i></a></li>`).join('')}</ul></section>`).join('');$('nada').hidden=v.length>0}
+ $('indice').innerHTML=g.map(t=>`<section class="gr"><h2>${t}</h2><ul class="lista">${v.filter(c=>c.g==t).map(c=>`<li><a href="#${c.id}"><b>${esc(c.n)}</b><small>${esc(c.au.replace(/^(Letra y música|Autor(es|a)?): /,''))}</small><i>${c.k}</i></a></li>`).join('')}</ul></section>`).join('');$('nada').hidden=v.length>0;$('listas').hidden=!!q}
 // Donde dice «Estribillo (se repite)», escribe el estribillo entero. Solo al mostrarlo: las canciones guardadas no cambian
 function conEstribillo(cols){
  const ES=/^\s*\(?\s*(?:se repite\s+(?:el\s+)?)?estribillo\b/i,solo=x=>!x.replace(/estribillo|se repite|el\b|bis|x\s?\d|\d\s?veces|[\s().:]/gi,''),nac=x=>!x.replace(/\([^)]*\)/g,' ').replace(AC,' ').replace(/x\s?\d|[\s/↘↓↑↯X-]/g,'');
@@ -390,6 +393,8 @@ $('clave').onchange=e=>{const v=mod(e.target.value-orig);ir(v>6?v-12:v)};
 $('subir').onclick=()=>ir(semi+1);$('bajar').onclick=()=>ir(semi-1);$('orig').onclick=()=>ir(0);
 $('capob').onclick=e=>{capo=+e.target.dataset.c;pintar()};
 $('mas').onclick=()=>{tam++;letra();guardar()};$('menos').onclick=()=>{tam--;letra();guardar()};
+// Listas para escuchar: nombre, cantidad, lista de YouTube y lista de Spotify (vacía = no se muestra)
+$('pls').innerHTML=[["Todo el folklore",86,"PLKb53-Ze8qPc",""],["Zambas",23,"PLSBSqJngTs8U",""],["Chacareras",20,"PLMeWM0WKkZJ4",""],["Gatos y cuecas",2,"PLItWoq4CJIg0",""],["Bailecitos",11,"PLNlcbxluxecc",""],["Carnavalitos y huaynos",6,"PLVFqRfVKaKDc",""],["Chamamés, rasguidos dobles y litoraleñas",14,"PLStkeL0MQbN0",""],["Nueva canción chilena",10,"PLciDv6fu43F8",""],["Cumbia",15,"PLO7gAhs3-HLs",""],["Clásicos del rock nacional",43,"PLHlqBYOJrS8s",""]].map(([n,k,y,s])=>`<li><div><b>${n}</b><small>${k} canciones</small></div><span><a href="https://www.youtube.com/playlist?list=${y}" target="_blank" rel="noopener" aria-label="${n} en YouTube">YouTube</a>${s?`<a href="https://open.spotify.com/playlist/${s}" target="_blank" rel="noopener" aria-label="${n} en Spotify">Spotify</a>`:''}</span></li>`).join('');
 $('buscar').oninput=indice;addEventListener('resize',letra);addEventListener('hashchange',ruta);document.fonts?.ready.then(letra);
 $('cuantas').textContent=CANCIONES.length+' ';indice();ruta();
 }
