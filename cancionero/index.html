@@ -132,6 +132,10 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 function iniciarLibro({CANCIONES,FONDOS,GLOSARIO,FUENTES}){
 // Las hojas con ritmo «Cumbia» van en su propia sección, con el fondo 5
 CANCIONES.forEach(c=>{if(/^cumbia$/i.test((c.r||'').trim())){c.g='Cumbia';if(FONDOS[5])c.b=5}});
+// El glosario apunta por posición: se resuelve antes de ordenar
+GLOSARIO=GLOSARIO.map(q=>q.length<3?q:[q[0],q[1],q[2].map(i=>CANCIONES[i]).filter(Boolean)]);
+// Los ritmos quedan en su orden y, dentro de cada uno, las canciones van de la A a la Z
+{const gs=[...new Set(CANCIONES.map(c=>c.g))],l=c=>c.n.replace(/^[^\p{L}\d]+/u,'');CANCIONES.sort((a,b)=>gs.indexOf(a.g)-gs.indexOf(b.g)||l(a).localeCompare(l(b),'es',{sensitivity:'base',numeric:true}))}
 // En cada columna: a = acordes, t = renglón verde, l = verso, e = espacio
 const N=['DO','DO#','RE','RE#','MI','FA','FA#','SOL','SOL#','LA','SIb','SI'];
 // Digitaciones en guitarra, de la 6a a la 1a cuerda (-1 = no se toca), una por nota desde DO
@@ -377,7 +381,7 @@ function conEstribillo(cols){
   if(c[i+1]&&c[i+1][0]!='e')r.push(['e',''])}return r})}
 CANCIONES.forEach(c=>c.c=conEstribillo(c.c));
 CANCIONES.forEach(c=>c.busca=lim([c.n,c.au,c.r,c.it,...c.c.flat().filter(q=>q[0]=='l').map(q=>q[1].replace(/\s+-\s+/g,'').trim())].join(' ').replace(/\s+/g,' ')));
-$('glos').innerHTML=GLOSARIO.map(q=>q.length==1?`<h2>${q[0]}</h2>`:`<p><b>${esc(q[0])}</b> ${esc(q[1])} ${q[2].map(i=>CANCIONES[i]).map(c=>`<a href="#${c.id}">${esc(c.n)}</a>`).join(', ')}</p>`).join('');
+$('glos').innerHTML=GLOSARIO.map(q=>q.length==1?`<h2>${q[0]}</h2>`:`<p><b>${esc(q[0])}</b> ${esc(q[1])} ${q[2].map(c=>`<a href="#${c.id}">${esc(c.n)}</a>`).join(', ')}</p>`).join('');
 $('fue').textContent='Historias de las canciones. '+FUENTES;
 const ir=n=>{semi=n>11||n<-11?0:n;capo=0;pintar()};
 $('clave').onchange=e=>{const v=mod(e.target.value-orig);ir(v>6?v-12:v)};
