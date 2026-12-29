@@ -130,6 +130,8 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <script>
 // Las canciones no estan en esta pagina: llegan de la base cuando la persona tiene permiso.
 function iniciarLibro({CANCIONES,FONDOS,GLOSARIO,FUENTES}){
+// Las hojas con ritmo «Cumbia» van en su propia sección, con el fondo 5
+CANCIONES.forEach(c=>{if(/^cumbia$/i.test((c.r||'').trim())){c.g='Cumbia';if(FONDOS[5])c.b=5}});
 // En cada columna: a = acordes, t = renglón verde, l = verso, e = espacio
 const N=['DO','DO#','RE','RE#','MI','FA','FA#','SOL','SOL#','LA','SIb','SI'];
 // Digitaciones en guitarra, de la 6a a la 1a cuerda (-1 = no se toca), una por nota desde DO
