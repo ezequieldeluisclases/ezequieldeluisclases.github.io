@@ -65,7 +65,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <div id="inicio">
 <header class="tapa"><div class="in"><h1>Cancionero<br>guitarrero</h1><p><span id="cuantas"></span>canciones con acordes para guitarra, charango, ronroco y piano</p></div></header>
 <div class="busca"><div class="in"><input id="buscar" type="search" placeholder="Buscar por título, autor o un verso" aria-label="Buscar canción" autocomplete="off"></div></div>
-<main class="in"><p class="insl">¿Qué instrumento tocás?</p><div class="inst" role="group" aria-label="Elegir el instrumento"></div><div id="indice"></div><p id="nada" hidden>No encontré ninguna canción con eso. Probá con otra palabra.</p><p style="margin-top:22px"><a href="#glosario"><b>Glosario</b></a>: palabras del monte, del río, del campo y del quichua que aparecen en las letras.</p><section class="gr" id="listas"><h2>Listas para escuchar</h2><p>Todas las canciones del cancionero, una atrás de otra. Pueden estar en otro tono.</p><ul id="pls"></ul></section></main>
+<main class="in"><p class="insl"><span>¿Qué instrumento tocás?</span><button class="afinar" type="button">Afinar</button></p><div class="inst" role="group" aria-label="Elegir el instrumento"></div><div id="indice"></div><p id="nada" hidden>No encontré ninguna canción con eso. Probá con otra palabra.</p><p style="margin-top:22px"><a href="#glosario"><b>Glosario</b></a>: palabras del monte, del río, del campo y del quichua que aparecen en las letras.</p><section class="gr" id="listas"><h2>Listas para escuchar</h2><p>Todas las canciones del cancionero, una atrás de otra. Pueden estar en otro tono.</p><ul id="pls"></ul></section></main>
 </div>
 <style>
 .cab{background:#efe9d9 right bottom/cover;color:#2b1420}
@@ -93,7 +93,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 #pop{position:fixed;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);background:#fff;color:#000;border:3px solid var(--ac);border-radius:14px;padding:8px 44px 8px 12px;box-shadow:0 6px 24px #0006}
 #popd{display:flex;gap:10px}#popd .ac{width:112px}#popd.p .ac{width:min(250px,66vw)}#popd svg{display:block;width:100%;height:auto;background:#fff}
 #popx{position:absolute;right:2px;top:2px;min-height:40px;width:40px;border:0;background:none;color:#000;font-size:24px;line-height:1}
-#voz{flex:1 0 auto;min-width:104px}@media(max-width:420px){.otros{flex:1 0 100%;gap:7px}.otros button{padding:0 8px;font-size:16px}}
+#voz{flex:1 0 auto;min-width:104px}@media(max-width:480px){.otros{flex:1 0 100%;gap:6px}.otros button{flex:1 0 auto;min-width:0;padding:0 5px;font-size:16px}#orig span{display:none}#orig{text-transform:capitalize}#voz{min-width:88px}}
 #vozm{position:fixed;z-index:5;right:14px;left:14px;bottom:14px;max-width:420px;margin-left:auto;background:var(--bg);border:2px solid var(--ac);border-radius:12px;padding:10px 14px;box-shadow:0 3px 14px #0005}#vozm p{margin:0 0 8px;line-height:1.3}#vozm button{padding:0 14px;margin-right:8px}
 #letra .v.ya{background:light-dark(#ffe08a,#5a4a12);box-shadow:-6px 0 0 light-dark(#ffe08a,#5a4a12)}#letra .v.sg{background:light-dark(#fff5d6,#2d2a1a);box-shadow:-6px 0 0 light-dark(#fff5d6,#2d2a1a)}
 #opc{margin:8px 0 0;color:var(--sua)}
@@ -110,7 +110,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <header class="cab" id="cab"><div class="in"><a class="volver" href="#indice">← Índice</a><h1 id="tit"></h1><p id="aut"></p><p class="r" id="rit"></p></div></header>
 <div class="barra"><div class="in">
 <div class="tono"><button id="bajar" type="button" aria-label="Bajar medio tono">▼ Bajar</button><select id="clave" aria-label="Elegir la tonalidad"></select><button id="subir" type="button" aria-label="Subir medio tono">▲ Subir</button></div>
-<div class="otros"><button id="orig" type="button">Tono original</button><button id="menos" type="button" aria-label="Letra más chica">A−</button><button id="mas" type="button" aria-label="Letra más grande">A+</button><button id="voz" type="button" hidden>Seguir mi voz</button></div>
+<div class="otros"><button id="orig" type="button"><span>Tono </span>original</button><button id="menos" type="button" aria-label="Letra más chica">A−</button><button id="mas" type="button" aria-label="Letra más grande">A+</button><button class="afinar" type="button">Afinar</button><button id="voz" type="button" hidden>Seguir mi voz</button></div>
 </div></div>
 <main class="in">
 <div class="inst" role="group" aria-label="Elegir el instrumento"></div>
@@ -262,9 +262,11 @@ async function tocar(b){
  ns.forEach((m,j)=>{pon(m,t0+j*pa,.42);luz(j,j*pa,pa);pon(m,t0+jt+j*(k=='piano'?.004:.028),.34);luz(j,jt,1.1)});
  yo.tm.push(setTimeout(()=>{if(suena==yo){b.classList.remove('on');suena=null}},(jt+SON[k].d*1.3)*1e3))}
 $('diag').onclick=e=>{const b=e.target.closest('.ac');if(b)tocar(b)};
-function botones(){document.querySelectorAll('.inst').forEach(d=>d.innerHTML=Object.keys(INS).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k==ins}">${INS[k].n}</button>`).join(''))}
+function botones(){document.querySelectorAll('.inst').forEach(d=>d.innerHTML=Object.keys(INS).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k==ins}">${INS[k].n}</button>`).join(''));document.querySelectorAll('.afinar').forEach(b=>b.hidden=ins=='piano')}
 document.querySelectorAll('.inst').forEach(d=>d.onclick=e=>{const k=e.target.dataset.k;if(!k)return;ins=mem._inst=k;botones();if(S)pintar();else guardar();d.querySelector(`[data-k="${k}"]`).focus()});
 botones();
+// El afinador se abre encima de la canción, con el instrumento elegido
+document.querySelectorAll('.afinar').forEach(b=>b.onclick=()=>{if(VOZ.on){VOZ.apagar();VOZ.decir('')}cerrarPop();parar();Afinador.abrir(ins)});
 // ---- Ver el armado con dos toques en un acorde de la letra ----
 const cos=s=>s.replace(AC,m=>UN.test(m)?`<span class="co" data-a="${m}">${m}</span>`:m);
 let toque=null,yPop=0;
@@ -400,5 +402,6 @@ $('buscar').oninput=indice;addEventListener('resize',letra);addEventListener('ha
 $('cuantas').textContent=CANCIONES.length+' ';indice();ruta();
 }
 </script>
+<script src="afinador.js?v=1"></script>
 <script type="module" src="entrada.js?v=4"></script>
 </body></html>
