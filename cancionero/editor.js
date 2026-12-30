@@ -112,11 +112,13 @@ function crearEditor({ ritmos, notas, probar, volver, guardar }) {
     else if (q == 'atras') { D = pila.pop(); junta = ''; forma = ''; sel = null; datos(); listo(); }
     else if (q == 'salir') history.back();
     else if (q == 'previa') { antes(); D = copia(previas[iPrev]); iPrev = (iPrev + 1) % previas.length; forma = ''; sel = null; datos(); listo(); }
-    else if (q == 'ver') { document.activeElement?.blur(); ed.hidden = true; asi.hidden = false; asi.querySelector('[data-q=guardar]').disabled = !cambio(); asi.querySelector('b').textContent = cambio() ? 'Así queda' : 'Sin cambios'; probar(limpia()); } };
+    else if (q == 'ver') { document.activeElement?.blur(); donde = $e('.cu').scrollTop; ed.hidden = true; asi.hidden = false; document.body.style.overflow = ''; asi.querySelector('[data-q=guardar]').disabled = !cambio(); asi.querySelector('b').textContent = cambio() ? 'Así queda' : 'Sin cambios'; probar(limpia()); } };
   const limpia = () => { const o = copia(D); o.n = o.n.trim(); o.au = o.au.trim(); o.c = o.c.map(c => { c = c.map(q => [q[0], q[1].trimEnd()]).map(q => q[1] || q[0] == 'e' ? q : ['e', '']).filter((q, i, z) => q[0] != 'e' || i && z[i - 1][0] != 'e'); while (c.length && c[c.length - 1][0] == 'e') c.pop(); return c; }); return o; };
   asi.onclick = async e => {
-    const q = e.target.dataset?.q; if (q == 'seguir') { asi.hidden = true; ed.hidden = false; volver(id); hoja(); }
+    const q = e.target.dataset?.q; if (q == 'seguir') { asi.hidden = true; ed.hidden = false; document.body.style.overflow = 'hidden'; volver(id); hoja(); $e('.cu').scrollTop = donde; }
     if (q == 'guardar') { e.target.disabled = true; asi.querySelector('b').textContent = 'Guardando…'; const r = await guardar(id, limpia(), O); if (r === true) { borrador(null); cerrar(); if (history.state?.editar) history.back(); } else { e.target.disabled = false; asi.querySelector('b').textContent = r || 'No pude guardar. Probá de nuevo.'; } } };
+  // En «Ver» la página se puede mover
+  let donde = 0;
   function cerrar() { ed.hidden = asi.hidden = true; document.body.style.overflow = ''; D = null; }
   addEventListener('popstate', () => { if (!D) return; if (cambio() && !confirm('¿Salir sin guardar los cambios?')) { history.pushState({ editar: 1 }, ''); return; } borrador(null); const i = id; cerrar(); volver(i); });
   addEventListener('beforeunload', e => { if (D && cambio()) e.preventDefault(); });
