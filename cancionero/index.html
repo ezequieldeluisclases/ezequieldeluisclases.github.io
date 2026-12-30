@@ -354,8 +354,18 @@ const VOZ={on:false,W:[],V:[],rep:[],p:0,vuelta:-1,ut:null,rec:null,vivo:false,u
    if(c==1)p=j+1;else p+=1+(c==3?1:0);
    if(c>1||w.length>4)firme=true;ac+=c;i+=c-1}
   return[Math.min(p,W.length),ac]},
- oir(alts,id,fin){const us=alts.map(pals).filter(a=>a.length);if(!us.length)return;const t=us[0].join(' '),q=this.ut;this.ult=Date.now();
-  if(!q||q.id!=id){const sig=q&&q.t.split(' ').length>2&&t.startsWith(q.t);this.ut={id,t,p0:sig?q.p0:this.p,vu:sig?q.vu:this.vuelta}}else q.t=t;
+ // «Vamos de arriba» (o «desde arriba», «vamos de nuevo») vuelve al primer verso. Si la frase está en la letra, no es una orden.
+ // Devuelve cuántas órdenes hay y las palabras que se cantaron después de la última
+ orden(u,fin){const t=u.join(' '),letra=this.V.map((v,n)=>this.W.slice(v.i,this.V[n+1]?.i).map(w=>w.w).join(' ')).join(' | ');let n=0,k=0;
+  for(const m of t.matchAll(/\bvamos? (?:(?:otra vez|de nuevo) )?(?:de|desde) arri[bv]a\b|\bvamos? de nuevo\b(?! (?:de|desde)\b)/g))if(!letra.includes(m[0])){n++;k=m.index+m[0].length}
+  if(!n&&fin&&/^(de|desde) arri[bv]a$/.test(t)&&!letra.includes(t)){n=1;k=t.length}
+  return{n,u:t.slice(k).split(' ').filter(Boolean)}},
+ oir(alts,id,fin){let us=alts.map(pals).filter(a=>a.length);if(!us.length)return;const t=us[0].join(' '),q=this.ut;this.ult=Date.now();
+  if(!q||q.id!=id){const sig=q&&q.t.split(' ').length>2&&t.startsWith(q.t);this.ut={id,t,p0:sig?q.p0:this.p,vu:sig?q.vu:this.vuelta,ord:sig?q.ord:0}}else q.t=t;
+  const os=us.map(u=>this.orden(u,fin)),n=Math.max(...os.map(o=>o.n));
+  if(n>this.ut.ord){Object.assign(this.ut,{ord:n,p0:0,vu:-1});this.p=0;this.vuelta=-1;clearTimeout(this.td);this.y0=undefined;this.anotar(`${this.seg()} s: ${t} → vuelve al principio`);this.marcar(true)}
+  // Después de una orden, solo cuenta lo que se canta a continuación
+  if(this.ut.ord){us=os.filter(o=>o.n).map(o=>o.u).filter(u=>u.length);if(!us.length){this.med='';return}}
   let m=[this.ut.p0,0],vu=this.ut.vu;for(const u of us){this.vuelta=this.ut.vu;const r=this.ubicar(u,this.ut.p0);if(r[1]>m[1]){m=r;vu=this.vuelta}}
   this.vuelta=vu;const an=`${this.seg()} s: ${t} → ${m[1]?this.verso(m[0]):'(nada)'}`;this.med=fin?'':an;if(fin)this.anotar(an)
   if(m[1]&&m[0]>this.p){this.p=m[0];this.marcar(true)}},
