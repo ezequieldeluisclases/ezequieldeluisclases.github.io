@@ -37,7 +37,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 .tapa p{margin:8px 0 0;font-size:19px;font-weight:700;max-width:15em;line-height:1.25}
 @media(max-width:700px){.tapa{background-position:0 0;min-height:430px}.tapa p{max-width:8.5em}}
 .busca{position:sticky;top:0;z-index:3;background:var(--barra);border-bottom:2px solid var(--lin);padding-block:10px}
-.busca input{width:100%;padding:0 14px;font-size:18px;color:var(--ink)}
+.bus{display:flex;gap:8px}#irmis{flex:none;padding:0 13px;font-size:24px;line-height:1}#irmis[aria-current=true]{background:var(--ac);color:var(--bg)}.busca input{flex:1;min-width:0;padding:0 14px;font-size:18px;color:var(--ink)}
 .gr{margin-top:22px}.gr h2{font:700 25px/1.2 Alegreya,serif;color:var(--ac);padding-bottom:5px;border-bottom:3px solid var(--lin)}
 .lista{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:34px}
 .lista a{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:9px 2px;border-bottom:1px solid var(--lin);color:var(--ink);text-decoration:none;break-inside:avoid}
@@ -57,7 +57,6 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 #inicio.marca-on .lista a.sel{background:var(--barra)}#inicio.marca-on .lista a.sel::after{content:'✓';background:var(--verde);color:var(--bg)}#inicio.marca-on{padding-bottom:150px}#inicio.marca-on .lista a.no{opacity:.45}#inicio.marca-on .lista a.no::after{content:none}
 #marcadas .fila2{margin-top:10px}#marcadas .fila2 button{flex:1}#marcadas [hidden]{display:none}
 #deshace{position:fixed;inset:auto 0 0;z-index:5;background:var(--barra);border-top:2px solid var(--verde);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#deshace[hidden]{display:none}#deshace div{max-width:900px;margin:auto;display:flex;align-items:center;gap:10px}#deshace b{flex:1;font-size:18px;line-height:1.2}#deshace button{padding:0 16px;font-size:17px}
-.saltos .fijo{position:sticky;left:0;z-index:1;box-shadow:0 0 0 8px var(--barra),-14px 0 0 8px var(--barra)}
 #marcadas{position:fixed;inset:auto 0 0;z-index:5;background:var(--barra);border-top:2px solid var(--verde);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#marcadas[hidden]{display:none}
 #marcadas div{max-width:900px;margin:auto;display:flex;align-items:center;gap:10px}#marcadas b{flex:1;font-size:18px;line-height:1.2}#marcadas button{padding:0 16px;font-size:17px}
 </style>
@@ -89,7 +88,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <button id="hay" class="lleno" type="button" hidden></button><button id="elige" class="lleno" type="button" hidden></button>
 <div id="inicio">
 <header class="tapa"><div class="in"><h1>Cancionero<br>guitarrero</h1><p><span id="cuantas"></span>canciones con acordes para guitarra, charango, ronroco y piano</p></div></header>
-<div class="busca"><div class="in"><input id="buscar" type="search" placeholder="Buscar por título, autor o un verso" aria-label="Buscar canción" autocomplete="off"><div class="saltos" role="group" aria-label="Ir a un ritmo"></div></div></div>
+<div class="busca"><div class="in"><div class="bus"><input id="buscar" type="search" placeholder="Buscar título, autor o verso" aria-label="Buscar por título, autor o un verso" autocomplete="off"><button id="irmis" type="button" aria-label="Ir a Mis canciones" title="Mis canciones">★</button></div><div class="saltos" role="group" aria-label="Ir a un ritmo"></div></div></div>
 <main class="in"><p class="insl"><span>¿Qué instrumento tocás?</span><button class="afinar" type="button">Afinar</button></p><div class="inst" role="group" aria-label="Elegir el instrumento"></div><div id="indice"></div><p id="nada" hidden>No encontré ninguna canción con eso. Probá con otra palabra.</p><p style="margin-top:22px"><a href="#glosario"><b>Glosario</b></a>: palabras del monte, del río, del campo y del quichua que aparecen en las letras.</p><section class="gr" id="mis"></section><section class="gr" id="listas"><h2>Listas para escuchar</h2><p>Todas las canciones del cancionero, una atrás de otra. Pueden estar en otro tono.</p><ul id="pls"></ul></section></main>
 </div>
 <style>
@@ -587,10 +586,10 @@ $('conm').onclick=()=>{if(LIS.length==1){CUALES=[...MAR];sumar(LIS[0]);guardarLi
 // ---- Saltar a cada ritmo ----
 const CORTO={'Carnavalitos y huaynos':'Carnavalitos','Chamamés, rasguidos dobles y litoraleñas':'Chamamés','Nueva canción chilena':'Chilena','Clásicos del rock nacional':'Rock nacional'};
 const saltos=document.querySelector('.saltos'),secs=()=>[...document.querySelectorAll('#mis,#indice .gr,#listas')].filter(q=>!q.hidden);
-function ponerSaltos(){saltos.innerHTML=secs().map((q,i)=>[q,i]).sort((a,b)=>(b[0].id=='mis')-(a[0].id=='mis')).map(([q,i])=>{const t=q.querySelector('h2').textContent;return`<button type="button" data-i="${i}"${q.id=='mis'?' class="fijo"':''}>${q.id=='mis'?'★ Mis canciones':q.id=='listas'?'Para escuchar':esc(CORTO[t]||t)}</button>`}).join('');marcarSalto()}
+function ponerSaltos(){saltos.innerHTML=secs().map((q,i)=>{if(q.id=='mis')return'';const t=q.querySelector('h2').textContent;return`<button type="button" data-i="${i}">${q.id=='listas'?'Para escuchar':esc(CORTO[t]||t)}</button>`}).join('');marcarSalto()}
 function marcarSalto(){if($('inicio').hidden)return;const t=document.querySelector('.busca').getBoundingClientRect().bottom+14;let n=-1;secs().forEach((q,i)=>{if(q.getBoundingClientRect().top<=t)n=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-2&&scrollY>0)n=secs().length-1;
- [...saltos.children].forEach(b=>{const i=+b.dataset.i,a=b.getAttribute('aria-current')=='true';if(a==(i==n))return;b.setAttribute('aria-current',i==n);if(i==n)saltos.scrollTo({left:b.offsetLeft-saltos.offsetLeft-(saltos.querySelector('.fijo')?.offsetWidth||40)-20})})}
-saltos.onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=secs()[b.dataset.i];scrollTo(0,scrollY+q.getBoundingClientRect().top-document.querySelector('.busca').offsetHeight-8)};
+ [...saltos.children].forEach(b=>{const i=+b.dataset.i,a=b.getAttribute('aria-current')=='true';if(a==(i==n))return;b.setAttribute('aria-current',i==n);if(i==n)saltos.scrollTo({left:b.offsetLeft-saltos.offsetLeft-60})});const m=secs().findIndex(q=>q.id=='mis');$('irmis').setAttribute('aria-current',m>=0&&m==n)}
+const saltarA=q=>q&&scrollTo(0,scrollY+q.getBoundingClientRect().top-document.querySelector('.busca').offsetHeight-8);saltos.onclick=e=>{const b=e.target.closest('button');if(b)saltarA(secs()[b.dataset.i])};$('irmis').onclick=()=>{const b=$('buscar');if(b.value){b.value='';b.dispatchEvent(new Event('input',{bubbles:true}))}saltarA($('mis'))};
 addEventListener('scroll',marcarSalto,{passive:true});
 function indice(){const q=lim($('buscar').value.trim()),v=CANCIONES.filter(c=>!q||c.busca.includes(q)),g=[...new Set(v.map(c=>c.g))];
  $('indice').innerHTML=g.map(t=>`<section class="gr"><h2>${t}</h2><ul class="lista">${v.filter(c=>c.g==t).map(c=>fila(c)).join('')}</ul></section>`).join('');$('nada').hidden=v.length>0;$('listas').hidden=$('mis').hidden=!!q;marcas();ponerSaltos()}
