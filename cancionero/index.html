@@ -5,15 +5,17 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#8c1c2c">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
-<link rel="preload" href="letras/iosevka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="letras/source-sans-3-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Los tipos de letra van con la aplicación, para que se vea igual sin internet */
 @font-face{font-family:Alegreya;font-weight:400;font-style:normal;font-display:swap;src:url(letras/alegreya-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Alegreya;font-weight:700;font-style:normal;font-display:swap;src:url(letras/alegreya-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:Alegreya;font-weight:400;font-style:italic;font-display:swap;src:url(letras/alegreya-latin-400-italic.woff2) format('woff2')}
 @font-face{font-family:"Archivo Black";font-weight:400;font-style:normal;font-display:swap;src:url(letras/archivo-black-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:Iosevka;font-weight:700;font-style:normal;font-display:swap;src:url(letras/iosevka-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:Iosevka;font-weight:700;font-style:normal;font-display:swap;src:url(letras/iosevka-flechas-700-normal.woff2) format('woff2');unicode-range:U+2196-2199,U+21AF,U+21B6-21B7}
+@font-face{font-family:"Source Sans 3";font-weight:700;font-style:normal;font-display:swap;src:url(letras/source-sans-3-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:"Source Sans 3";font-weight:700;font-style:normal;font-display:swap;src:url(letras/source-sans-3-extra-700-normal.woff2) format('woff2');unicode-range:U+2198}
+@font-face{font-family:Flechas;font-weight:700;font-style:normal;font-display:swap;src:url(letras/iosevka-flechas-700-normal.woff2) format('woff2');unicode-range:U+2196-2199,U+21AF,U+21B6-21B7}
+@font-face{font-family:Inconsolata;font-weight:700;font-style:normal;font-display:swap;src:url(letras/inconsolata-latin-700-normal.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14191b);--ink:light-dark(#000,#f4f1ea);--ac:light-dark(#8c1c2c,#ff9a8f);--verde:light-dark(#1f6b6b,#7fd0c8);--sua:light-dark(#555,#b9b9b4);--barra:light-dark(#fbf3e4,#22292b);--lin:light-dark(#c9b27c,#5d5641)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -40,7 +42,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 .lista{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:34px}
 .lista a{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:9px 2px;border-bottom:1px solid var(--lin);color:var(--ink);text-decoration:none;break-inside:avoid}
 .lista li{break-inside:avoid}.lista b{font-size:19px;line-height:1.2}.lista small{grid-column:1;color:var(--sua);font-size:15px;line-height:1.3}
-.lista i{grid-row:1/3;grid-column:2;align-self:center;font:700 17px Iosevka,monospace;color:var(--ac)}
+.lista i{grid-row:1/3;grid-column:2;align-self:center;font:700 17px "Source Sans 3",sans-serif;color:var(--ac)}
 .lista a:hover b{color:var(--ac)}
 .lista a.ult{background:var(--barra);box-shadow:-6px 0 0 var(--ac)}
 .saltos{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding:2px 2px 4px;scrollbar-width:none;overscroll-behavior-x:contain}.saltos::-webkit-scrollbar{display:none}
@@ -51,7 +53,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 #inicio .lista a{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .lista a.gu b::after{content:' ★';color:var(--verde)}#mis .lista a.gu b::after{content:none}
 #inicio.marca-on .lista a{position:relative}#inicio.marca-on .lista i{color:transparent}
-#inicio.marca-on .lista a::after{content:'';position:absolute;right:2px;top:50%;margin-top:-14px;width:28px;height:28px;border:2px solid var(--verde);border-radius:50%;box-sizing:border-box;background:var(--bg);font:700 19px/24px Iosevka,monospace;text-align:center}
+#inicio.marca-on .lista a::after{content:'';position:absolute;right:2px;top:50%;margin-top:-14px;width:28px;height:28px;border:2px solid var(--verde);border-radius:50%;box-sizing:border-box;background:var(--bg);font:700 19px/24px "Source Sans 3",sans-serif;text-align:center}
 #inicio.marca-on .lista a.sel{background:var(--barra)}#inicio.marca-on .lista a.sel::after{content:'✓';background:var(--verde);color:var(--bg)}#inicio.marca-on{padding-bottom:150px}#inicio.marca-on .lista a.no{opacity:.45}#inicio.marca-on .lista a.no::after{content:none}
 #marcadas .fila2{margin-top:10px}#marcadas .fila2 button{flex:1}#marcadas [hidden]{display:none}
 #deshace{position:fixed;inset:auto 0 0;z-index:5;background:var(--barra);border-top:2px solid var(--verde);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#deshace[hidden]{display:none}#deshace div{max-width:900px;margin:auto;display:flex;align-items:center;gap:10px}#deshace b{flex:1;font-size:18px;line-height:1.2}#deshace button{padding:0 16px;font-size:17px}
@@ -116,8 +118,8 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 #lis{width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--ac);border-radius:16px;background:var(--bg);color:var(--ink);padding:18px}#lis::backdrop{background:#000a}#lis h2{font:700 23px/1.2 Alegreya,serif;color:var(--ac);margin:0 0 6px}
 #lis label{display:flex;gap:12px;align-items:center;min-height:48px;font-size:19px;border-bottom:1px solid var(--lin)}#lis input[type=checkbox]{min-height:0;width:24px;height:24px;accent-color:var(--ac)}#lis form{display:flex;gap:8px;margin-top:14px}#lis form input{flex:1;padding:0 12px;color:var(--ink)}#lis form button{padding:0 14px}#lis .ok{width:100%;margin-top:12px}
 .scroll{overflow-x:auto}
-#letra{font-variant-ligatures:none;display:flex;gap:26px 34px;margin-top:14px;font-family:Iosevka,Consolas,"Courier New",monospace;font-weight:700;line-height:1.16;white-space:pre;width:max-content}
-#letra.una{flex-direction:column}
+#letra{display:flex;gap:26px 34px;margin-top:14px;font-family:"Source Sans 3",Flechas,Arial,sans-serif;font-weight:700;line-height:1.16;white-space:pre;width:max-content}
+#letra.una{flex-direction:column}#letra .h{display:inline-block}
 #letra .a{color:var(--ac)}#letra .t,#letra i{color:var(--verde);font-style:normal}#letra .e{height:.7em}
 .inst{display:flex;gap:6px;margin:12px 0 0}.inst button{flex:1 1 0;min-width:0;padding:0 4px;font-size:16px}.inst button[aria-pressed=true]{background:var(--ac);color:var(--bg)}
 .insl{margin:14px 0 0;font-weight:700}#diag.p{grid-template-columns:repeat(auto-fill,minmax(236px,1fr))}#oir{margin:0 0 8px;color:var(--sua)}.ac{display:block;width:100%;min-height:0;padding:0;border:0;background:none;border-radius:8px}.ac.on{outline:3px solid var(--ac);outline-offset:1px}.ac .son{stroke:#e0245e;stroke-width:4.5}
@@ -383,13 +385,36 @@ $('vozi').onclick=async()=>{const t=VOZ.informe();try{await navigator.clipboard.
 ['touchmove','wheel'].forEach(t=>addEventListener(t,()=>VOZ.dedo(),{passive:true}));let tq;addEventListener('scroll',()=>{if(VOZ.y0!==undefined)VOZ.dedo();clearTimeout(tq);tq=setTimeout(()=>VOZ.yq=scrollY,200)},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&VOZ.on)VOZ.pantalla()});
 // Si un renglón no entra a lo ancho, se corta entre dos palabras y los acordes siguen arriba de su sílaba
-function partir(f,mx){
+// La letra no es de ancho fijo: cada acorde se ubica midiendo el verso hasta su sílaba. Medidas en «em»
+const LAP=document.createElement('canvas').getContext('2d'),MED=new Map(),SAN=.36,HUE=.42;
+function an(s){let v=MED.get(s);if(v===undefined){LAP.font='700 100px "Source Sans 3",Flechas,Arial,sans-serif';MED.set(s,v=LAP.measureText(s).width/100)}return v}
+const cab=s=>/^\s*(?:\d+\.\s+)?/.exec(s)[0],hueco=(s,w)=>`<span class="h" style="width:${w.toFixed(3)}em">${s}</span>`;
+// a: renglón de acordes; l: verso de abajo; fijo: no abre lugar en el verso
+function ubicar(a,l,fijo){
+ const c=cab(l).length,X=i=>i<=c?i*SAN:i<=l.length?c*SAN+an(l.slice(c,i)):c*SAN+an(l.slice(c))+(i-l.length)*HUE,abre=[],T=[];let co=0,fin=0,ant=-1;
+ for(const m of a.matchAll(/\S+/g)){const i=m.index;let x=X(i)+co;
+  if(ant>=0){const min=fin+(i-ant>1?.34:.2);if(x<min){let b=-1;if(!fijo&&min-x>.12)for(let q=Math.min(i,l.length);q>T[T.length-1].i&&q>c;q--)if(l[q-1]==' '){b=q;break}
+   const de=Math.max(T[T.length-1].i,c);if(b>0){abre.push([b-1,b,min-x]);co+=min-x}else if(!fijo&&min-x>.12&&i<=l.length&&i-de>1){const w=Math.min(min-x,.1*(i-de));abre.push([de,i,w]);co+=w}x=min}}
+  T.push({i,t:m[0],x,ini:fin,des:Math.max(ant,0)});fin=x+an(m[0]);ant=i+m[0].length}
+ return{T,abre,c,ancho:Math.max(fin,X(l.length)+co)}}
+const anchoG=g=>{const l=g[g.length-1][0]=='a'?'':g[g.length-1][1];return Math.max(...g.map(q=>q[0]=='a'?ubicar(q[1],l).ancho:cab(q[1]).length*SAN+an(q[1].slice(cab(q[1]).length))))};
+const grupos=f=>{const o=[];for(let i=0;i<f.length;i++){const g=[f[i]];if(f[i][0]=='a'){while(f[i+1]?.[0]=='a')g.push(f[++i]);if(f[i+1]?.[0]=='l')g.push(f[++i])}o.push(g)}return o};
+function versos(f){return grupos(f).map(g=>{
+ const u=g[g.length-1],l=u[0]=='a'?'':u[1],as=g.filter(q=>q[0]=='a').map((q,i,z)=>ubicar(q[1],l,i<z.length-1)),c=cab(u[1]),cc=c&&hueco(c.replace(/\d+\./,'<i>$&</i>'),c.length*SAN);
+ let o=g.filter(q=>q[0]=='a').map((q,i)=>'<div class="a">'+as[i].T.map(k=>{const s=q[1].slice(k.des,k.i),w=k.x-k.ini;return(s?hueco(s,w):'')+cos(esc(k.t))}).join('')+'</div>').join('');
+ if(u[0]=='e')o+='<div class="e"></div>';
+ else if(u[0]=='l'){let p=c.length,s='';for(const[d,b,w]of as.length?as[as.length-1].abre:[]){s+=esc(l.slice(p,d))+(b-d==1&&l[d]==' '?hueco(' ',an(' ')+w):`<span style="letter-spacing:${(w/(b-d)).toFixed(3)}em">${esc(l.slice(d,b))}</span>`);p=b}o+=`<div class="v">${cc}${s}${esc(l.slice(p))}</div>`}
+ else if(u[0]!='a')o+=`<div class="${u[0]}">${cc}${cos(esc(u[1].slice(c.length)))}</div>`;
+ return o}).join('')}
+document.fonts?.load('700 20px "Source Sans 3"','a↘').then(()=>{MED.clear();puesta='';letra()}).catch(()=>{});
+function partir(f,me0){
  const o=[],sp=(r,c)=>c>=r.length||r[c]==' ';
  for(let i=0;i<f.length;i++){
   if(f[i][0]=='e'){o.push(f[i]);continue}
   let g=[f[i]];if(f[i][0]=='a'){while(f[i+1]?.[0]=='a')g.push(f[++i]);if(f[i+1]?.[0]=='l')g.push(f[++i])}
   for(;;){
-   const L=Math.max(...g.map(q=>q[1].length));if(L<=mx)break;
+   const L=Math.max(...g.map(q=>q[1].length));if(anchoG(g)<=me0)break;
+   let mx=L;while(mx>8&&anchoG(g.map(q=>[q[0],q[1].slice(0,mx)]))>me0)mx--;
    const g0=g[g.length-1],l=g0[1],as=g.filter(q=>q[0]=='a'),ind=Math.min(4,/^\s*(\d+\.)?\s*/.exec(l)[0].length);let me=-1e9,co=0;
    for(let c=Math.max(ind+4,mx*.3|0);c<=mx;c++){
     const z=c>=l.length&&as.some(q=>q[1][c]>' ');if(!z&&(sp(l,c)||l[c-1]!=' ')||as.some(q=>!sp(q[1],c-1)&&!sp(q[1],c)))continue;
@@ -402,13 +427,13 @@ function partir(f,mx){
  return o}
 let puesta='';
 function letra(){
- if(!S||$('cancion').hidden)return;const L=$('letra'),n=semi-capo,cols=S.c.map(c=>c.map(([t,s])=>[t,t=='e'?'':t=='l'?limp(s):t=='a'?renglon(limp(s),n):nom(mover(s,n))])),m=cols.map(c=>Math.max(1,...c.map(q=>q[1].length))),W=$('marco').clientWidth-6;if(W<0)return;
- let k=innerWidth>=800?cols.length:1,tot,w;const med=()=>{tot=k>1?m.reduce((a,b)=>a+b,0):Math.max(...m);w=W-(k-1)*34};med();if(k>1&&w/(tot*.505)<14){k=1;med()}
- const nat=w/(tot*.505),t=(nat<14?15.5:Math.min(20,nat))+tam*1.5,en=w/(t*.502),mx=m.map(q=>Math.max(16,Math.floor(k>1?Math.max(q*en/tot,16):en)));
+ if(!S||$('cancion').hidden)return;const L=$('letra'),n=semi-capo,cols=S.c.map(c=>c.map(([t,s])=>[t,t=='e'?'':t=='l'?limp(s):t=='a'?renglon(limp(s),n):nom(mover(s,n))])),m=cols.map(c=>Math.max(1,...grupos(c).map(anchoG))),W=$('marco').clientWidth-6;if(W<0)return;
+ let k=innerWidth>=800?cols.length:1,tot,w;const med=()=>{tot=k>1?m.reduce((a,b)=>a+b,0):Math.max(...m);w=W-(k-1)*34};med();if(k>1&&w/(tot*1.005)<14){k=1;med()}
+ const nat=w/(tot*1.005),t=(nat<14?15.5:Math.min(20,nat))+tam*1.5,en=w/(t*1.002),mx=m.map(q=>Math.max(8,k>1?q*en/tot:en));
  $('menos').disabled=t<=12;$('mas').disabled=tam>=8;
  const cl=[S.id,n,ins,t,k,mx].join();if(cl==puesta)return;puesta=cl;
  L.className=k>1?'':'una';L.style.fontSize=t+'px';
- L.innerHTML=cols.map((c,i)=>'<div>'+partir(c,mx[i]).map(([t,s])=>t=='e'?'<div class="e"></div>':t=='l'?'<div class="v">'+esc(s).replace(/^(\s*\d\.)/,'<i>$1</i>')+'</div>':`<div class="${t}">`+cos(esc(s))+'</div>').join('')+'</div>').join('');
+ L.innerHTML=cols.map((c,i)=>'<div>'+versos(partir(c,mx[i]))+'</div>').join('');
  if(VOZ.on){VOZ.preparar();VOZ.marcar(false)}
 }
 function pintar(){
@@ -609,6 +634,6 @@ $('buscar').oninput=()=>{indice();const b=document.querySelector('.busca').getBo
 $('cuantas').textContent=CANCIONES.length+' ';misListas();indice();ruta();
 }
 </script>
-<script src="afinador.js?v=1"></script><script src="editor.js?v=3"></script>
+<script src="afinador.js?v=1"></script><script src="editor.js?v=4"></script>
 <script type="module" src="entrada.js?v=5"></script>
 </body></html>
