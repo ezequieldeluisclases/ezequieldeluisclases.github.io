@@ -5,14 +5,15 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#8c1c2c">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
-<link rel="preload" href="letras/inconsolata-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="letras/iosevka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Los tipos de letra van con la aplicación, para que se vea igual sin internet */
 @font-face{font-family:Alegreya;font-weight:400;font-style:normal;font-display:swap;src:url(letras/alegreya-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Alegreya;font-weight:700;font-style:normal;font-display:swap;src:url(letras/alegreya-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:Alegreya;font-weight:400;font-style:italic;font-display:swap;src:url(letras/alegreya-latin-400-italic.woff2) format('woff2')}
 @font-face{font-family:"Archivo Black";font-weight:400;font-style:normal;font-display:swap;src:url(letras/archivo-black-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:Inconsolata;font-weight:700;font-style:normal;font-display:swap;src:url(letras/inconsolata-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Iosevka;font-weight:700;font-style:normal;font-display:swap;src:url(letras/iosevka-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Iosevka;font-weight:700;font-style:normal;font-display:swap;src:url(letras/iosevka-flechas-700-normal.woff2) format('woff2');unicode-range:U+2196-2199,U+21AF,U+21B6-21B7}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14191b);--ink:light-dark(#000,#f4f1ea);--ac:light-dark(#8c1c2c,#ff9a8f);--verde:light-dark(#1f6b6b,#7fd0c8);--sua:light-dark(#555,#b9b9b4);--barra:light-dark(#fbf3e4,#22292b);--lin:light-dark(#c9b27c,#5d5641)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -39,7 +40,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 .lista{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:34px}
 .lista a{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:9px 2px;border-bottom:1px solid var(--lin);color:var(--ink);text-decoration:none;break-inside:avoid}
 .lista li{break-inside:avoid}.lista b{font-size:19px;line-height:1.2}.lista small{grid-column:1;color:var(--sua);font-size:15px;line-height:1.3}
-.lista i{grid-row:1/3;grid-column:2;align-self:center;font:700 17px Inconsolata,monospace;color:var(--ac)}
+.lista i{grid-row:1/3;grid-column:2;align-self:center;font:700 17px Iosevka,monospace;color:var(--ac)}
 .lista a:hover b{color:var(--ac)}
 .lista a.ult{background:var(--barra);box-shadow:-6px 0 0 var(--ac)}
 .saltos{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding:2px 2px 4px;scrollbar-width:none;overscroll-behavior-x:contain}.saltos::-webkit-scrollbar{display:none}
@@ -50,7 +51,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 #inicio .lista a{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .lista a.gu b::after{content:' ★';color:var(--verde)}#mis .lista a.gu b::after{content:none}
 #inicio.marca-on .lista a{position:relative}#inicio.marca-on .lista i{color:transparent}
-#inicio.marca-on .lista a::after{content:'';position:absolute;right:2px;top:50%;margin-top:-14px;width:28px;height:28px;border:2px solid var(--verde);border-radius:50%;box-sizing:border-box;background:var(--bg);font:700 19px/24px Inconsolata,monospace;text-align:center}
+#inicio.marca-on .lista a::after{content:'';position:absolute;right:2px;top:50%;margin-top:-14px;width:28px;height:28px;border:2px solid var(--verde);border-radius:50%;box-sizing:border-box;background:var(--bg);font:700 19px/24px Iosevka,monospace;text-align:center}
 #inicio.marca-on .lista a.sel{background:var(--barra)}#inicio.marca-on .lista a.sel::after{content:'✓';background:var(--verde);color:var(--bg)}#inicio.marca-on{padding-bottom:150px}#inicio.marca-on .lista a.no{opacity:.45}#inicio.marca-on .lista a.no::after{content:none}
 #marcadas .fila2{margin-top:10px}#marcadas .fila2 button{flex:1}#marcadas [hidden]{display:none}
 #deshace{position:fixed;inset:auto 0 0;z-index:5;background:var(--barra);border-top:2px solid var(--verde);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#deshace[hidden]{display:none}#deshace div{max-width:900px;margin:auto;display:flex;align-items:center;gap:10px}#deshace b{flex:1;font-size:18px;line-height:1.2}#deshace button{padding:0 16px;font-size:17px}
@@ -115,7 +116,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 #lis{width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--ac);border-radius:16px;background:var(--bg);color:var(--ink);padding:18px}#lis::backdrop{background:#000a}#lis h2{font:700 23px/1.2 Alegreya,serif;color:var(--ac);margin:0 0 6px}
 #lis label{display:flex;gap:12px;align-items:center;min-height:48px;font-size:19px;border-bottom:1px solid var(--lin)}#lis input[type=checkbox]{min-height:0;width:24px;height:24px;accent-color:var(--ac)}#lis form{display:flex;gap:8px;margin-top:14px}#lis form input{flex:1;padding:0 12px;color:var(--ink)}#lis form button{padding:0 14px}#lis .ok{width:100%;margin-top:12px}
 .scroll{overflow-x:auto}
-#letra{display:flex;gap:26px 34px;margin-top:14px;font-family:Inconsolata,Consolas,"Courier New",monospace;font-weight:700;line-height:1.16;white-space:pre;width:max-content}
+#letra{font-variant-ligatures:none;display:flex;gap:26px 34px;margin-top:14px;font-family:Iosevka,Consolas,"Courier New",monospace;font-weight:700;line-height:1.16;white-space:pre;width:max-content}
 #letra.una{flex-direction:column}
 #letra .a{color:var(--ac)}#letra .t,#letra i{color:var(--verde);font-style:normal}#letra .e{height:.7em}
 .inst{display:flex;gap:6px;margin:12px 0 0}.inst button{flex:1 1 0;min-width:0;padding:0 4px;font-size:16px}.inst button[aria-pressed=true]{background:var(--ac);color:var(--bg)}
@@ -149,8 +150,8 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <div class="inst" role="group" aria-label="Elegir el instrumento"></div>
 <p id="info" aria-live="polite"></p>
 <div id="capo" hidden><span id="capot"></span><button id="capob" type="button"></button></div>
-<p id="dos">Tocá dos veces seguidas un acorde de la letra para ver cómo se arma.<span class="cel"> Los botones de arriba se esconden al leer: tocá una vez la letra y vuelven.</span></p>
 <div class="scroll" id="marco"><div id="letra"></div></div>
+<p id="dos">Tocá dos veces seguidas un acorde de la letra para ver cómo se arma.<span class="cel"> Los botones de arriba se esconden al leer: tocá una vez la letra y vuelven.</span></p>
 <h2 id="hd">Acordes</h2><p id="oir">Tocá un dibujo para escuchar el acorde.</p><div id="diag"></div><p id="opc" hidden>El círculo blanco dentro del dibujo es una nota opcional.</p>
 <div id="punt"><h2>Punteos</h2><p id="avp"></p><div id="pun"></div></div>
 <a class="esc" id="yt"></a>
@@ -608,6 +609,6 @@ $('buscar').oninput=()=>{indice();const b=document.querySelector('.busca').getBo
 $('cuantas').textContent=CANCIONES.length+' ';misListas();indice();ruta();
 }
 </script>
-<script src="afinador.js?v=1"></script><script src="editor.js?v=1"></script>
+<script src="afinador.js?v=1"></script><script src="editor.js?v=2"></script>
 <script type="module" src="entrada.js?v=5"></script>
 </body></html>

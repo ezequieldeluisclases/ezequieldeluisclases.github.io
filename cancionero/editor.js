@@ -8,14 +8,14 @@ function crearEditor({ ritmos, notas, probar, volver, guardar }) {
 #ed .ar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--barra);border-bottom:2px solid var(--lin)}#ed .ar b{flex:1;font-size:19px;line-height:1.15}#ed .ar button{padding:0 12px;font-size:16px}
 #ed .cu{flex:1;overflow:auto;padding:12px 12px 40px;overscroll-behavior:contain}
 #ed .da{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px;margin-bottom:14px}#ed .da label{font-size:15px;color:var(--sua);line-height:1.3}#ed .da .an{grid-column:1/3}#ed .da input,#ed .da select{width:100%;padding:0 10px;color:var(--ink);font-size:18px;font-weight:700}
-#ed .ho{font:700 17px/1.2 Inconsolata,Consolas,monospace;white-space:pre;width:max-content;min-width:100%}
+#ed .ho{font:700 17px/1.2 Iosevka,Consolas,monospace;white-space:pre;width:max-content;min-width:100%}
 #ed .ho div{min-height:1.35em;padding:1px 0;border-radius:4px;cursor:pointer}#ed .ho .e{min-height:1.1em}#ed .ho .a{color:var(--ac);padding-top:6px;cursor:default}#ed .ho .t{color:var(--verde)}
 #ed .ho .ac1{position:relative;cursor:pointer}#ed .ho .ac1::after{content:'';position:absolute;inset:-9px -4px -3px}#ed .ho .ac1.on{background:var(--ac);color:var(--bg);border-radius:4px}
 #ed .ho .on2{background:var(--barra);box-shadow:-6px 0 0 var(--verde)}#ed .ho u{text-decoration:none;background:var(--verde);color:var(--bg);border-radius:3px}
 #ed .co2{border-top:2px dashed var(--lin);margin:16px 0 8px;padding-top:6px;color:var(--sua);font:italic 15px Alegreya,serif;cursor:default}
 #ed .pa{background:var(--barra);border-top:2px solid var(--verde);padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-height:62%;overflow:auto}
 #ed .pa p{margin:0 0 8px;line-height:1.3}#ed .fi{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}#ed .fi:first-child{margin-top:0}#ed .fi>button{padding:0 13px;font-size:16px}#ed .fi .gd{flex:1;font-size:18px}#ed .fi input{flex:1 1 130px;padding:0 10px;color:var(--ink);font-weight:700;font-size:18px}
-#ed .ch{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:2px}#ed .ch button{flex:none;padding:0 14px;font:700 18px Inconsolata,monospace}
+#ed .ch{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:2px}#ed .ch button{flex:none;padding:0 14px;font:700 18px Iosevka,monospace}
 #ed .mal{color:var(--ac);font-weight:700}
 #asi{position:fixed;inset:auto 0 0;z-index:7;background:var(--barra);border-top:2px solid var(--verde);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}#asi b{flex:1;line-height:1.2}#asi button{padding:0 13px;font-size:16px}#eli{position:fixed;inset:auto 0 0;z-index:7;background:var(--barra);border-top:2px solid var(--verde);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}#eli p{margin:0 0 8px;line-height:1.3}#eli div{display:flex;gap:8px}#eli button{flex:1;padding:0 8px;font-size:16px}.dif{background:light-dark(#ffe08a,#5a4a12)}#ed[hidden],#asi[hidden],#eli[hidden]{display:none}`;
   document.head.append(st);
