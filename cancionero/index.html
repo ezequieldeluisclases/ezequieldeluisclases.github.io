@@ -509,11 +509,14 @@ const BAJA={on:false,y:0,t:0,esp:0,dedo:false,
 // ---- La barra de botones deja libre la pantalla mientras se lee ----
 const BARRA={e:document.querySelector('.barra'),y:0,ac:0,tm:0,q:0,
  chica:()=>matchMedia('(max-width:899px),(max-height:500px)').matches,
- pegada(){return this.e.parentElement.querySelector('.barra+*').getBoundingClientRect().top<-20},
- ver(){clearTimeout(this.tm);this.ac=0;this.q=performance.now()+350;this.e.classList.remove('fuera');if(BAJA.on)this.tm=setTimeout(()=>this.sacar(),4000)},
+ // Con «Baja sola» o «Mi voz» la barra se va siempre a los 4 segundos
+ sola:()=>BAJA.on||VOZ.on,
+ pegada(){return this.e.parentElement.querySelector('.barra+*').getBoundingClientRect().top<(this.sola()?40:-20)},
+ ver(){clearTimeout(this.tm);this.ac=0;this.q=performance.now()+350;this.e.classList.remove('fuera');if(this.sola())this.tm=setTimeout(()=>this.irse(),4000)},
+ irse(){if(!S||!this.chica()||!this.sola())return;if(!this.pegada()){scrollBy(0,$('marco').getBoundingClientRect().top-60);this.y=scrollY}this.sacar()},
  sacar(){clearTimeout(this.tm);if(S&&this.chica()&&this.pegada())this.e.classList.add('fuera')},
- mueve(){const d=scrollY-this.y;this.y=scrollY;if(!S||!d)return;if(performance.now()<this.q)return;if(!this.pegada()){this.e.classList.remove('fuera');return}
-  if(BAJA.on&&!BAJA.dedo)return;this.ac=d>0==this.ac>0?this.ac+d:d;
+ mueve(){const d=scrollY-this.y;this.y=scrollY;if(!S||!d)return;if(performance.now()<this.q)return;if(!this.pegada()){if(this.sola()&&this.e.classList.contains('fuera'))this.ver();else this.e.classList.remove('fuera');return}
+  if(this.sola()&&!BAJA.dedo)return;this.ac=d>0==this.ac>0?this.ac+d:d;
   if(this.ac>30)this.sacar();else if(this.ac<-45&&!VOZ.on)this.ver()}};
 addEventListener('scroll',()=>BARRA.mueve(),{passive:true});
 $('marco').addEventListener('click',e=>{if(e.target.closest('.co')||!$('pop').hidden)return;BARRA.e.classList.contains('fuera')?BARRA.ver():BARRA.sacar()});
