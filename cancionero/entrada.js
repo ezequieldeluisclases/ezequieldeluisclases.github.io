@@ -1,7 +1,7 @@
 import { FIREBASE, PROFE, WHATSAPP } from './config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const DIAS_SIN_INTERNET = 14, GUARDADO = 'cancionero-copia', $ = i => document.getElementById(i);
 const app = initializeApp(FIREBASE), auth = getAuth(app), db = getFirestore(app);
@@ -19,7 +19,7 @@ function mostrar(texto) {
   $('puerta').hidden = true; $('panel').hidden = true; $('libro').hidden = false; $('irpanel').hidden = !esProfe();
   if (esProfe()) mirar();
   document.documentElement.dataset.profe = esProfe() ? '1' : '';
-  if (!abierto) { abierto = true; iniciarLibro(JSON.parse(texto)); }
+  if (!abierto) { abierto = true; iniciarLibro(JSON.parse(texto)); if (esProfe()) window.avisarEleccion?.(); }
   dispatchEvent(new Event('resize'));
 }
 const esProfe = () => yo?.email === PROFE;
@@ -124,6 +124,40 @@ $('archivo').onchange = async e => {
   } catch (err) { console.log('subir', err.code || err.message); aviso(err.message === 'archivo' || err instanceof SyntaxError ? 'Ese archivo no es el del cancionero. Elegí canciones.json.' : 'No pude subir las canciones. Probá de nuevo.'); }
   e.target.value = '';
 };
+
+// ---- Guardar una canción corregida (solo el profe) ----
+// Queda en el cancionero en el momento; «ediciones» le avisa a la conexión que la pase al documento
+const CAMPOS = ['n', 'au', 'r', 'k', 'c'], lisa = s => JSON.parse(JSON.stringify(Object.fromEntries(CAMPOS.map(k => [k, s[k]])))), son = (a, b) => JSON.stringify(lisa(a)) === JSON.stringify(lisa(b));
+const leerJson = async (nombre, t) => { const d = await (t ? t.get(doc(db, 'libro', nombre)) : getDoc(doc(db, 'libro', nombre))); return d.exists() ? JSON.parse(d.data().texto) : {}; };
+async function libroActual() {
+  const v = (await getDoc(doc(db, 'libro', 'indice'))).data();
+  const p = await Promise.all([...Array(v.partes)].map((_, i) => getDoc(doc(db, 'libro', `${v.version}-${i}`))));
+  return { version: v.version, datos: JSON.parse(p.map(d => d.data().texto).join('')) };
+}
+// Cambia una canción del cancionero. «anotar» recibe las correcciones pendientes y las deja como corresponda
+async function cambiarCancion(id, d, base, anotar) {
+  const L = await libroActual(), s = L.datos.CANCIONES.find(c => c.id === id);
+  if (!s) return 'Esta canción ya no está en el cancionero.';
+  const otra = base && !son(s, base) && !son(s, d) ? lisa(s) : null, previa = lisa(s), cambia = !otra && !son(s, d);
+  const version = 'v' + Date.now(); let partes = 0;
+  if (cambia) {
+    Object.assign(s, lisa(d)); const texto = JSON.stringify(L.datos), T = 250000; partes = Math.ceil(texto.length / T);
+    for (let i = 0; i < partes; i++) await setDoc(doc(db, 'libro', `${version}-${i}`), { texto: texto.slice(i * T, (i + 1) * T) });
+  }
+  await runTransaction(db, async t => {
+    const v = (await t.get(doc(db, 'libro', 'indice'))).data(), E = await leerJson('ediciones', t), A = await leerJson('anteriores', t);
+    if (v.version !== L.version) throw Error('cambio');
+    anotar(E, otra);
+    if (cambia) { A[id] = [previa, ...(A[id] || []).filter(x => !son(x, previa))].slice(0, 5); t.set(doc(db, 'libro', 'anteriores'), { texto: JSON.stringify(A) }); t.set(doc(db, 'libro', 'indice'), { version, partes, fecha: serverTimestamp() }); }
+    t.set(doc(db, 'libro', 'ediciones'), { texto: JSON.stringify(E) });
+  });
+  borrarCopia(); setTimeout(() => location.reload(), 1200); return true;
+}
+const fallo = e => { console.log('guardar', e.code || e.message); return e.message === 'cambio' ? 'Justo se actualizó el cancionero. Tocá Guardar de nuevo.' : 'No pude guardar. Fijate si tenés internet y probá de nuevo.'; };
+window.guardarCancion = (id, d, base) => cambiarCancion(id, d, base, (E, otra) => { const e = E[id]; E[id] = { base: e && !e.choque ? e.base : lisa(base), d: lisa(d), t: Date.now() }; if (otra || e?.choque) E[id].choque = otra || e.choque; }).catch(fallo);
+window.anteriores = async id => (await leerJson('anteriores'))[id] || [];
+window.porElegir = async () => Object.entries(await leerJson('ediciones')).filter(([, e]) => e.choque).map(([id, e]) => ({ id, app: e.d, doc: e.choque }));
+window.elegirVersion = (id, q, cual) => cambiarCancion(id, q[cual], null, E => { if (cual === 'app') E[id] = { base: q.doc, d: q.app, t: Date.now() }; else delete E[id]; }).catch(fallo);
 
 onAuthStateChanged(auth, u => { yo = u; if (u) revisar(); else puerta('Entrá con tu cuenta de Google (Gmail) para usar el cancionero.', 'entrar'); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

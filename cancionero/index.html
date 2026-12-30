@@ -69,7 +69,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 #panel h2{font:700 24px/1.2 Alegreya,serif;color:var(--ac);margin:26px 0 4px;border-bottom:3px solid var(--lin)}
 .per{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--lin)}.per div{flex:1 1 220px;line-height:1.3;overflow-wrap:anywhere}.per button{padding:0 14px}
 .elegida{padding:12px;border:3px solid var(--ac);border-radius:10px}
-#hay{display:block;width:100%;border-radius:0;padding:12px 16px}#hay[hidden]{display:none}
+#hay,#elige{display:block;width:100%;border-radius:0;padding:12px 16px}#hay[hidden],#elige[hidden]{display:none}#elige{margin-top:2px}
 #aviso2{padding:10px 14px;background:var(--barra);border-radius:10px}
 </style>
 <div id="puerta"><div class="caja"><h1>Cancionero guitarrero</h1><p id="msj" aria-live="polite">Un momento…</p>
@@ -83,7 +83,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <h2>Piden acceso</h2><div id="l-pendiente"></div><h2>Pueden entrar</h2><div id="l-aprobado"></div><h2>Sin acceso</h2><div id="l-cortado"></div>
 <h2>Actualizar las canciones</h2><p>Elegí el archivo <b>canciones.json</b> con la última versión. A tus alumnos les aparece la próxima vez que abran el cancionero con internet.</p><input id="archivo" type="file" accept=".json,application/json" style="width:100%;padding:8px"></main>
 <div id="libro" hidden>
-<button id="hay" class="lleno" type="button" hidden></button>
+<button id="hay" class="lleno" type="button" hidden></button><button id="elige" class="lleno" type="button" hidden></button>
 <div id="inicio">
 <header class="tapa"><div class="in"><h1>Cancionero<br>guitarrero</h1><p><span id="cuantas"></span>canciones con acordes para guitarra, charango, ronroco y piano</p></div></header>
 <div class="busca"><div class="in"><input id="buscar" type="search" placeholder="Buscar por título, autor o un verso" aria-label="Buscar canción" autocomplete="off"><div class="saltos" role="group" aria-label="Ir a un ritmo"></div></div></div>
@@ -102,9 +102,10 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 .tono select{font-size:22px;padding:0 8px;flex:1;text-align:center;text-align-last:center}
 @media(min-width:900px) and (min-height:501px){.cel{display:none}}.otros{display:flex;gap:8px}.otros button{padding:0 13px;white-space:nowrap}button:disabled{opacity:.4;cursor:default}
 #info{margin:12px 0 0;color:var(--sua);font-style:italic}
+.probando .volver-f,.probando .nav{display:none!important}.probando #cancion{padding-bottom:80px}
 #capo{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;padding:10px 14px;background:var(--barra);border-radius:10px}
 #capo span{flex:1 1 240px;line-height:1.35}#capo button{padding:0 14px}
-.volver-f{display:flex;justify-content:space-between;align-items:center;gap:12px}#guar{background:#fff;color:#8c1c2c;border-color:#8c1c2c;padding:0 14px;white-space:nowrap}#guar.si{background:#8c1c2c;color:#fff}
+.volver-f{display:flex;justify-content:space-between;align-items:center;gap:12px}#guar,#edita{background:#fff;color:#8c1c2c;border-color:#8c1c2c;padding:0 14px;white-space:nowrap}#guar.si{background:#8c1c2c;color:#fff}
 /* En el celular la barra se esconde al leer y vuelve al tocar la letra o al subir un poco */
 @media(max-width:899px),(max-height:500px){.barra{transition:transform .2s,visibility .2s}.barra.fuera{transform:translateY(-102%);visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.barra{transition:none!important}}
@@ -138,7 +139,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 #listas{margin-top:34px}#listas p{margin:10px 0 4px}#pls{list-style:none;margin:0;padding:0}#pls div{flex:1;min-width:0}#pls li{display:flex;align-items:center;justify-content:space-between;gap:4px 14px;padding:8px 2px;border-bottom:1px solid var(--lin)}#pls b{font-size:19px;line-height:1.2}#pls small{display:block;color:var(--sua);font-size:15px}#pls span{display:flex;gap:18px}#pls a{min-height:44px;display:inline-flex;align-items:center;font-weight:700}
 </style>
 <div id="cancion" hidden>
-<header class="cab" id="cab"><div class="in"><div class="volver-f"><a class="volver" href="#indice">← Índice</a><button id="guar" type="button"></button></div><h1 id="tit"></h1><p id="aut"></p><p class="r" id="rit"></p></div></header>
+<header class="cab" id="cab"><div class="in"><div class="volver-f"><a class="volver" href="#indice">← Índice</a><span><button id="edita" type="button" hidden>Editar</button> <button id="guar" type="button"></button></span></div><h1 id="tit"></h1><p id="aut"></p><p class="r" id="rit"></p></div></header>
 <div class="barra"><div class="in">
 <div class="tono"><button id="bajar" type="button" aria-label="Bajar medio tono">▼ Bajar</button><select id="clave" aria-label="Elegir la tonalidad"></select><button id="subir" type="button" aria-label="Subir medio tono">▲ Subir</button></div>
 <div class="otros"><button id="orig" type="button"><span>Tono </span>original</button><button id="menos" type="button" aria-label="Letra más chica">A−</button><button id="mas" type="button" aria-label="Letra más grande">A+</button><button class="afinar" type="button">Afinar</button><button id="bajab" type="button" aria-label="Que la letra baje sola">Baja sola</button><button id="voz" type="button" hidden aria-label="Seguir mi voz">Seguir mi voz</button></div>
@@ -167,6 +168,8 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <script>
 // Las canciones no estan en esta pagina: llegan de la base cuando la persona tiene permiso.
 function iniciarLibro({CANCIONES,FONDOS,GLOSARIO,FUENTES}){
+ // Copia de cada canción como está guardada: es la que se edita
+ const CRUDAS={};CANCIONES.forEach(({id,n,au,r,k,c})=>CRUDAS[id]=JSON.parse(JSON.stringify({n,au,r,k,c})));
 // Las hojas con ritmo «Cumbia» van en su propia sección, con el fondo 5
 CANCIONES.forEach(c=>{if(/^cumbia$/i.test((c.r||'').trim())){c.g='Cumbia';if(FONDOS[5])c.b=5}});
 // Enlaces para los temas sin video, o que solo tienen una búsqueda; si el documento trae un video, vale ese
@@ -425,6 +428,13 @@ function pintar(){
  $('punt').hidden=!hayP||(!S.tabs.length&&mod(n)==0);$('punt').firstChild.textContent=S.tabs.length?'Punteos':'Sobre los números';
  letra();guardar();
 }
+// ---- Editar (solo el profe) ----
+const EDITOR=document.documentElement.dataset.profe&&window.crearEditor?crearEditor({ritmos:[...new Set(CANCIONES.map(c=>c.r))],notas:N,
+ probar(d,id=S.id){const s=CANCIONES.find(c=>c.id==id);semi=capo=0;mem[s.id]=[0,0,vel];puesta='';abrir({...s,...d,c:conRepeticiones(conEstribillo(JSON.parse(JSON.stringify(d.c))))});document.documentElement.classList.add('probando');scrollTo(0,0)},
+ volver(id){document.documentElement.classList.remove('probando');puesta='';abrir(CANCIONES.find(c=>c.id==id))},
+ guardar:(id,d,base)=>window.guardarCancion?window.guardarCancion(id,d,base):'Es una prueba: todavía no guarda.'}):null;
+window.avisarEleccion=async()=>{const q=EDITOR&&await porElegir().catch(()=>[]),b=$('elige');if(!q||!q.length)return;b.hidden=false;b.textContent=(q.length==1?`«${q[0].app.n}» cambió`:`${q.length} canciones cambiaron`)+' en la aplicación y en el documento: tocá para elegir';b.onclick=()=>{const x=q[0];location.hash=x.id;setTimeout(()=>EDITOR.elegir(x),150)}};
+$('edita').hidden=!EDITOR;$('edita').onclick=()=>{BAJA.parar();VOZ.apagar();EDITOR.abrir(S.id,CRUDAS[S.id])};
 function abrir(s){
  S=s;suf=s.k.endsWith('m')?'m':'';orig=N.indexOf(s.k.replace(/m$/,''));[semi,capo,vel]=mem[s.id]||[0,0,0];semi|=0;capo|=0;vel=Math.min(10,vel|0)||mem._vel||4;
  usados=[...new Set(s.c.flat().filter(q=>q[0]=='a'||q[0]=='t').flatMap(q=>q[1].match(AC)||[]))];
@@ -593,11 +603,11 @@ $('subir').onclick=()=>ir(semi+1);$('bajar').onclick=()=>ir(semi-1);$('orig').on
 $('capob').onclick=e=>{capo=+e.target.dataset.c;pintar()};
 $('mas').onclick=()=>{tam++;letra();guardar()};$('menos').onclick=()=>{tam--;letra();guardar()};
 // Listas para escuchar: nombre, cantidad, lista de YouTube y lista de Spotify (vacía = no se muestra)
-$('pls').innerHTML=[["Todo el folklore",86,"PLKb53-Ze8qPc","3Br7FTyxAz0Z418E1dlHev"],["Zambas",23,"PLSBSqJngTs8U","3zZQbKu8Fj1shoZweGBLlD"],["Chacareras",20,"PLMeWM0WKkZJ4","5V9cUnXV8JyJwMQ5AG8S33"],["Gatos y cuecas",2,"PLItWoq4CJIg0","3aR7nL7w4mQrUzVVw38hTl"],["Bailecitos",11,"PLNlcbxluxecc","6RoNLM2Bec9jtmMNrmKmBo"],["Carnavalitos y huaynos",6,"PLVFqRfVKaKDc","1Y1mSpkQC2B8CA4d5XhuHW"],["Chamamés, rasguidos dobles y litoraleñas",14,"PLStkeL0MQbN0","5LoesRuGCkD93HX0IjAFjE"],["Nueva canción chilena",10,"PLciDv6fu43F8","4fE3Wowc2eMLbC7I35gAMV"],["Cumbia",15,"PLO7gAhs3-HLs","2TaADseFJAwfYE1SRhLOnL"],["Clásicos del rock nacional",43,"PLHlqBYOJrS8s","2ukMZrr1Ul5alrzhXzp6JD"]].map(([n,k,y,s])=>`<li><div><b>${n}</b><small>${k} canciones</small></div><span><a href="https://www.youtube.com/playlist?list=${y}" target="_blank" rel="noopener" aria-label="${n} en YouTube">YouTube</a>${s?`<a href="https://open.spotify.com/playlist/${s}" target="_blank" rel="noopener" aria-label="${n} en Spotify">Spotify</a>`:''}</span></li>`).join('');
+$('pls').innerHTML=[["Todo el folklore",86,"PLKb53-Ze8qPc","3Br7FTyxAz0Z418E1dlHev"],["Zambas",23,"PLSBSqJngTs8U","3zZQbKu8Fj1shoZweGBLlD"],["Chacareras",20,"PLMeWM0WKkZJ4","5V9cUnXV8JyJwMQ5AG8S33"],["Gatos y cuecas",2,"PLItWoq4CJIg0","3aR7nL7w4mQrUzVVw38hTl"],["Bailecitos",11,"PLNlcbxluxecc","6RoNLM2Bec9jtmMNrmKmBo"],["Carnavalitos y huaynos",6,"PLVFqRfVKaKDc","1Y1mSpkQC2B8CA4d5XhuHW"],["Chamamés, rasguidos dobles y litoraleñas",14,"PLStkeL0MQbN0","5LoesRuGCkD93HX0IjAFjE"],["Nueva canción chilena",10,"PLciDv6fu43F8","4fE3Wowc2eMLbC7I35gAMV"],["Cumbia",15,"PLO7gAhs3-HLs","2TaADseFJAwfYE1SRhLOnL"],["Clásicos del rock nacional",43,"PLHlqBYOJrS8s","2ukMZrr1Ul5alrzhXzp6JD"]].map(([n,k,y,s])=>[n,CANCIONES.filter(c=>n=='Todo el folklore'?!/cumbia|rock/i.test(c.g):n=='Gatos y cuecas'?/^(Gatos|Cuecas)$/.test(c.g):c.g==n).length||k,y,s]).map(([n,k,y,s])=>`<li><div><b>${n}</b><small>${k} canciones</small></div><span><a href="https://www.youtube.com/playlist?list=${y}" target="_blank" rel="noopener" aria-label="${n} en YouTube">YouTube</a>${s?`<a href="https://open.spotify.com/playlist/${s}" target="_blank" rel="noopener" aria-label="${n} en Spotify">Spotify</a>`:''}</span></li>`).join('');
 $('buscar').oninput=()=>{indice();const b=document.querySelector('.busca').getBoundingClientRect(),y=scrollY+$('inicio').querySelector('main').getBoundingClientRect().top-b.height;if(scrollY>y)scrollTo(0,y)};addEventListener('resize',letra);addEventListener('hashchange',ruta);document.fonts?.ready.then(letra);
 $('cuantas').textContent=CANCIONES.length+' ';misListas();indice();ruta();
 }
 </script>
-<script src="afinador.js?v=1"></script>
-<script type="module" src="entrada.js?v=4"></script>
+<script src="afinador.js?v=1"></script><script src="editor.js?v=1"></script>
+<script type="module" src="entrada.js?v=5"></script>
 </body></html>
