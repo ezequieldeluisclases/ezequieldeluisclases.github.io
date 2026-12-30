@@ -584,7 +584,7 @@ function deshacer(l,antes,n){DES={l,antes};document.querySelector('#deshace b').
 $('desh').onclick=()=>{if(!DES)return;DES.l.c=DES.antes;guardarLis();misListas()};
 $('conm').onclick=()=>{if(LIS.length==1){CUALES=[...MAR];sumar(LIS[0]);guardarLis()}elegirLista([...MAR])};
 // ---- Saltar a cada ritmo ----
-const CORTO={'Carnavalitos y huaynos':'Carnavalitos','Chamamés, rasguidos dobles y litoraleñas':'Chamamés','Nueva canción chilena':'Chilena','Clásicos del rock nacional':'Rock nacional'};
+const CORTO={'Canción latinoamericana':'Latinoamericana','Carnavalitos y huaynos':'Carnavalitos','Chamamés, rasguidos dobles y litoraleñas':'Chamamés','Nueva canción chilena':'Chilena','Clásicos del rock nacional':'Rock nacional'};
 const saltos=document.querySelector('.saltos'),secs=()=>[...document.querySelectorAll('#mis,#indice .gr,#listas')].filter(q=>!q.hidden);
 function ponerSaltos(){saltos.innerHTML=secs().map((q,i)=>{if(q.id=='mis')return'';const t=q.querySelector('h2').textContent;return`<button type="button" data-i="${i}">${q.id=='listas'?'Para escuchar':esc(CORTO[t]||t)}</button>`}).join('');marcarSalto()}
 function marcarSalto(){if($('inicio').hidden)return;const t=document.querySelector('.busca').getBoundingClientRect().bottom+14;let n=-1;secs().forEach((q,i)=>{if(q.getBoundingClientRect().top<=t)n=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-2&&scrollY>0)n=secs().length-1;
