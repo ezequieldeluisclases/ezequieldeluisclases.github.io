@@ -466,7 +466,7 @@ function abrir(s){
  $('cab').style.backgroundImage=`url(${FONDOS[s.b]})`;$('tit').textContent=s.n;$('aut').textContent=s.au;
  $('clave').innerHTML=N.map((_,i)=>mod(orig+i)).map(i=>`<option value="${i}">${N[i]+suf}</option>`).join('');
  $('pun').innerHTML=s.tabs.map(t=>`<figure><figcaption>${esc(t[0])}</figcaption><img src="${t[1]}" width="${Math.round(t[2]*1.45)}" alt="${esc(t[0]||'Punteo')} en tablatura"></figure>`).join('');
- $('yt').hidden=!s.yt;$('yt').href=s.yt||'#';$('yt').textContent=`Escuchala: ${s.it} (puede estar en otro tono)`;
+ $('yt').hidden=!s.yt;$('yt').href=s.yt||'#';$('yt').textContent=/\/results\?/.test(s.yt||'')?`Buscala en YouTube${s.it?': '+s.it:''}`:`Escuchala${s.it?': '+s.it:''} (puede estar en otro tono)`;
  $('hist').innerHTML=s.h.map(p=>`<p>${esc(p)}</p>`).join('');$('his').hidden=!s.h.length;
  const de=desde===null?null:LIS[desde]&&suyas(LIS[desde]),ar=de?.includes(s)?de:CANCIONES,i=ar.indexOf(s);if(ar==CANCIONES)desde=null;$('lug').hidden=ar==CANCIONES;$('lug').textContent=ar==CANCIONES?'':`${LIS[desde].n}: ${i+1} de ${ar.length}`;estrella();[['ant',-1,q=>'← '+q],['sig',1,q=>q+' →']].forEach(([id,d,f])=>{const q=ar[i+d],a=$(id);a.hidden=!q;if(q){a.href='#'+q.id;a.textContent=f(q.n)}});
  pintar();
