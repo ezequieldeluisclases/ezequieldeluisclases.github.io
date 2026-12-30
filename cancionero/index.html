@@ -340,15 +340,15 @@ const VOZ={on:false,W:[],V:[],rep:[],p:0,vuelta:-1,ut:null,rec:null,vivo:false,u
  preparar(){this.W=[];this.V=[];this.rep=[];let n=0;for(const d of $('letra').querySelectorAll('.v,.t')){const s=d.textContent;if(/se repite/i.test(s)){this.rep.push(this.W.length);continue}if(!d.classList.contains('v'))continue;const ps=pals(s.replace(/\([^)]*\)/g,' '));if(!ps.length)continue;this.V.push({d,i:this.W.length});ps.forEach(w=>this.W.push({w,v:n}));n++}},
  // Desde la palabra p0, ubica lo que se oyó. Devuelve dónde queda y cuántas palabras acertó
  ubicar(u,p0){const W=this.W,eq=(i,j)=>j<W.length&&igual(u[i],W[j].w);let p=p0,ac=0,firme=false;
+  // Lo que se acaba de cantar: si se repite, no hay que saltar a otra estrofa que tenga la misma frase
+  const recien=(i,n)=>{for(let k=Math.max(0,p-18);k<p;k++){let t=0;while(t<n&&eq(i+t,k+t))t++;if(t==n)return true}return false};
   for(let i=0;i<u.length;i++){let j=-1,c=1;const w=u[i];
    for(let d=0;d<3;d++)if((firme||w.length>4)&&(d==0||w.length>2)&&eq(i,p+d)){j=p+d;break}
-   if(j<0&&i+1<u.length)for(let k=p;k<p+26&&k<W.length;k++){if(!eq(i,k))continue;const l=eq(i+1,k+1)?1:w.length>2&&u[i+1].length>3&&eq(i+1,k+2)?2:0,s=w.length+u[i+1].length;if(l&&(k-p<6||Math.min(w.length,u[i+1].length)>2)&&s>=(k-p<8?5:k-p<15?7:9)&&!(RELL.has(w)&&RELL.has(u[i+1])&&k-p>5)){j=k;c=2;p=k+l-1;break}}
-   if(j<0&&w.length>5&&!RELL.has(w))for(let k=p;k<p+12&&k<W.length;k++)if(eq(i,k)){let r=0;for(let q=p;q<p+40&&q<W.length;q++)r+=igual(w,W[q].w);if(r==1)j=k;break}
+   if(j<0&&p>0&&i+1<u.length&&w.length+u[i+1].length>4&&eq(i,p-1)&&eq(i+1,p)){j=p-1;c=2}
+   if(j<0&&i+1<u.length)for(let k=p;k<p+26&&k<W.length;k++){if(!eq(i,k))continue;const l=eq(i+1,k+1)?1:w.length>2&&u[i+1].length>3&&eq(i+1,k+2)?2:0,s=w.length+u[i+1].length;if(l&&(k-p<6||Math.min(w.length,u[i+1].length)>2)&&s>=(k-p<8?5:k-p<15?7:9)&&!(RELL.has(w)&&RELL.has(u[i+1])&&k-p>5)&&!(k-p>4&&recien(i,2))){j=k;c=2;p=k+l-1;break}}
+   if(j<0&&w.length>5&&!RELL.has(w))for(let k=p;k<p+12&&k<W.length;k++)if(eq(i,k)){let r=0;for(let q=p;q<p+40&&q<W.length;q++)r+=igual(w,W[q].w);if(r==1&&!(k-p>4&&recien(i,1)))j=k;break}
    if(j<0&&i+2<u.length&&w.length+u[i+1].length+u[i+2].length>11){const tr=(a,b)=>{for(let k=a;k<b&&k<W.length;k++)if(eq(i,k)&&eq(i+1,k+1)&&eq(i+2,k+2))return k;return -1};
-    j=tr(p,p+70);const r=this.rep.find(q=>Math.abs(q-p)<4);
-    if(j<0&&this.vuelta>=0){j=tr(this.vuelta,this.vuelta+30);if(j>=0)this.vuelta=-1}
-    if(j<0&&(r!==undefined||p>=W.length-3)){j=tr(0,W.length);if(j>=0&&r!==undefined)this.vuelta=r}
-    if(j<0&&!ac&&i+3<u.length)for(let k=p-1;k>=Math.max(0,p-60);k--)if(eq(i,k)&&eq(i+1,k+1)&&eq(i+2,k+2)&&eq(i+3,k+3)){j=k;break}
+    j=tr(p,p+70);if(j>p+4&&recien(i,3))j=-1; // siempre para adelante, nunca para atrás
     if(j>=0){c=3;p=j+1}}
    if(j<0)continue;
    if(c==1)p=j+1;else p+=1+(c==3?1:0);
@@ -358,7 +358,7 @@ const VOZ={on:false,W:[],V:[],rep:[],p:0,vuelta:-1,ut:null,rec:null,vivo:false,u
   if(!q||q.id!=id){const sig=q&&q.t.split(' ').length>2&&t.startsWith(q.t);this.ut={id,t,p0:sig?q.p0:this.p,vu:sig?q.vu:this.vuelta}}else q.t=t;
   let m=[this.ut.p0,0],vu=this.ut.vu;for(const u of us){this.vuelta=this.ut.vu;const r=this.ubicar(u,this.ut.p0);if(r[1]>m[1]){m=r;vu=this.vuelta}}
   this.vuelta=vu;const an=`${this.seg()} s: ${t} → ${m[1]?this.verso(m[0]):'(nada)'}`;this.med=fin?'':an;if(fin)this.anotar(an)
-  if(m[1]&&m[0]!=this.p&&(m[0]>this.p||fin||m[0]<this.ut.p0)){this.p=m[0];this.marcar(true)}},
+  if(m[1]&&m[0]>this.p){this.p=m[0];this.marcar(true)}},
  seg(){return Math.round((Date.now()-this.ini)/1000)},
  anotar(x){this.reg.push(x);if(this.reg.length>150)this.reg.shift()},
  // Lo que quedó a medias (el teléfono cortó antes de darlo por terminado) también va al informe
