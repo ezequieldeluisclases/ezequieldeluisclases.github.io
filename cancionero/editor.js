@@ -25,7 +25,7 @@ function crearEditor({ ritmos, notas, probar, volver, guardar }) {
   asi.id = 'asi'; asi.hidden = true; asi.innerHTML = '<b>Así queda</b><button type="button" data-q="seguir">Seguir editando</button><button type="button" class="lleno" data-q="guardar">Guardar</button>';
   document.body.append(ed, asi);
   const $e = s => ed.querySelector(s), copia = o => JSON.parse(JSON.stringify(o));
-  const RAIZ = '(?:DO|RE|MI|FA|SOL|LA|SI)', BIEN = new RegExp(`^[↓↑↘(]*${RAIZ}(?:#|b)?(?:maj7|m9|m7|m4|m|dim7|dim|7sus4|sus4|9|7)?(?:/${RAIZ}(?:#|b)?)?[↓↑↘)]*$`);
+  const RAIZ = '(?:DO|RE|MI|FA|SOL|LA|SI)', BIEN = new RegExp(`^[↓↑↘(]*${RAIZ}(?:#|b)?(?:maj7|m9|m7|m4|m|dim7|dim|ø|7sus4|sus4|9|7)?(?:/${RAIZ}(?:#|b)?)?[↓↑↘)]*$`);
   const IGUAL = { 'LA#': 'SIb', REb: 'DO#', MIb: 'RE#', SOLb: 'FA#', LAb: 'SOL#', DOb: 'SI', FAb: 'MI', 'MI#': 'FA', 'SI#': 'DO' };
   // «lam» pasa a «LAm», sin tildes, y los bemoles a sostenidos (menos SIb)
   const prolijo = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '').split('/').map(p => {

@@ -176,7 +176,9 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 // Las canciones no estan en esta pagina: llegan de la base cuando la persona tiene permiso.
 function iniciarLibro({CANCIONES,FONDOS,GLOSARIO,FUENTES}){
  // Copia de cada canción como está guardada: es la que se edita
- const CRUDAS={};CANCIONES.forEach(({id,n,au,r,k,c})=>CRUDAS[id]=JSON.parse(JSON.stringify({n,au,r,k,c})));
+const CRUDAS={};CANCIONES.forEach(({id,n,au,r,k,c})=>CRUDAS[id]=JSON.parse(JSON.stringify({n,au,r,k,c})));
+// Si alguien escribe SIø en el documento, se lee igual que SIdim
+CANCIONES.forEach(s=>s.c.forEach(c=>c.forEach(q=>{if(q[0]!='l')q[1]=q[1].replace(/(DO|RE|MI|FA|SOL|LA|SI)(#|b)?ø/g,'$1$2dim')})));
 // Las hojas con ritmo «Cumbia» van en su propia sección, con el fondo 5
 CANCIONES.forEach(c=>{if(/^cumbia$/i.test((c.r||'').trim())){c.g='Cumbia';if(FONDOS[5])c.b=5}});
 // Enlaces para los temas sin video, o que solo tienen una búsqueda; si el documento trae un video, vale ese
@@ -213,7 +215,7 @@ dim7:[[x,3,4,2,4,x],[x,4,5,3,5,x],[x,x,0,1,0,1],[x,x,1,2,1,2],[0,1,2,0,2,0],[x,x
 'm/9':[[x,0,1,0,1,3],[x,1,2,1,2,0],[x,2,0,2,3,1],[x,3,4,3,4,2],[x,4,2,0,0,0],[x,x,0,1,1,1],[x,x,1,2,2,2],[0,1,0,3,3,3],[1,2,1,4,4,4],[2,0,2,2,1,0],[3,1,3,3,2,1],[4,2,4,4,3,2]],
 'm/11':[[x,2,1,0,1,x],[x,3,2,1,2,0],[x,4,0,2,3,1],[x,x,0,3,4,2],[x,x,1,0,0,0],[0,3,3,1,1,1],[x,x,3,2,2,2],[2,1,0,0,x,x],[3,2,1,1,0,x],[4,0,2,2,1,0],[x,0,3,3,2,x],[x,1,0,4,0,2]],
 'm7/7':[[3,3,5,3,4,3],[4,4,6,4,0,0],[x,0,0,2,1,1],[x,1,1,3,2,2],[x,2,2,0,3,0],[x,3,1,1,1,1],[x,4,2,2,2,2],[x,x,0,0,6,6],[x,x,1,1,0,2],[0,0,2,0,1,0],[1,1,3,1,2,1],[2,0,0,2,0,2]]};
-const R='DO#|RE#|FA#|SOL#|SIb|DO|RE|MI|FA|SOL|LA|SI',RT=new RegExp(R,'g'),AC=new RegExp(`(${R})(maj7|m9|m7|m4|m|dim7|dim|7sus4|sus4|9|7)?(/(?:${R}))?`,'g'),UN=new RegExp(`^(${R})(maj7|m9|m7|m4|m|dim7|dim|7sus4|sus4|9|7)?(/(?:${R}))?$`);
+const R='DO#|RE#|FA#|SOL#|SIb|DO|RE|MI|FA|SOL|LA|SI',RT=new RegExp(R,'g'),AC=new RegExp(`(${R})(maj7|m9|m7|m4|m|dim7|dim|ø|7sus4|sus4|9|7)?(/(?:${R}))?`,'g'),UN=new RegExp(`^(${R})(maj7|m9|m7|m4|m|dim7|dim|ø|7sus4|sus4|9|7)?(/(?:${R}))?$`);
 const $=i=>document.getElementById(i),mod=n=>((n%12)+12)%12,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),lim=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let mem={},tam=0,S=null,orig=0,suf='',semi=0,capo=0,vel=0,usados=[];
 try{mem=JSON.parse(localStorage.getItem('guitarrero')||'{}')||{};tam=+mem._tam||0}catch(e){}
@@ -221,7 +223,7 @@ const guardar=()=>{mem._tam=tam;if(S)mem[S.id]=[semi,capo,vel];try{localStorage.
 const mover=(s,n)=>s.replace(RT,r=>N[mod(N.indexOf(r)+n)]);
 const forma=no=>{const[,r,t,b]=UN.exec(no);const k=N.indexOf(r),v=b?mod(N.indexOf(b.slice(1))-k):0;return(INS[ins].f||F)[(t||'')+(!b?'':t=='m'&&v==10?'/':'/'+v)][k]};
 const cej=n=>usados.filter(a=>!forma(mover(a,n)).includes(0)).length;
-function renglon(s,n){let o='';for(const m of s.matchAll(/\S+/g)){const c=Math.max(m.index,o?o.length+1:0);o=o.padEnd(c)+nom(mover(m[0],n))}return o}
+function renglon(s,n){let o='';for(const m of s.matchAll(/\S+/g)){const c=Math.max(m.index,o?o.length+1:0);o=o.padEnd(c)+ver(mover(m[0],n))}return o}
 const dist=n=>{const a=Math.abs(n),e=a>>1,t=['','un tono','dos tonos','tres tonos','cuatro tonos','cinco tonos'][e];return a%2?(e?t+' y medio':'medio tono'):t};
 function dibujo(nom,otra){
  const I=INS[ins],f=otra||forma(nom),af=I.a,C=f.length,op=otra?[]:I.op[nom]||[],p=f.filter(v=>v>0),max=Math.max(1,...p),mn=p.length?Math.min(...p):1,ini=max<=4?1:mn,AN=C*20+(C<6?28:26),dx=C<6?24:22,X=i=>dx+i*20,T=52,A=24,fil=Math.max(4,max-ini+1,...op.map(q=>q[1]-ini+1)),alto=T+fil*A+6;
@@ -264,6 +266,9 @@ let ins=INS[mem._inst]?mem._inst:'guitarra';
 const gui=()=>ins=='guitarra',PU=/\(?\b[1-6]\d(?: [1-6]\d)+\b\)?/g,limp=s=>gui()?s:s.replace(PU,m=>' '.repeat(m.length));
 // En charango y ronroco el acorde con bajo se nombra sin la barra: LAm/SOL pasa a LAm7
 const BJ=new RegExp(`(${R})(maj7|m9|m7|m4|m|dim7|dim|7sus4|sus4|9|7)?/(${R})`,'g'),nom=s=>ins=='charango'||ins=='ronroco'?s.replace(BJ,(q,r,t,b)=>r+(t=='m'&&mod(N.indexOf(b)-N.indexOf(r))==10?'m7':t||'')):s;
+// El nombre que se muestra según lo que suena en cada diagrama (los eligió Ezequiel; las posiciones no cambian). ø = semidisminuido
+const OF={guitarra:{SIdim:'SIø'},charango:{SIdim:'SIø',MIdim:'MIø',SIm:'SIm7',REm7:'REm'},ronroco:{SIdim:'SIø','FA#dim':'FA#ø','FA#m':'FA#m7',LAm7:'LAm'},piano:{}},ver=s=>nom(s).replace(AC,m=>OF[ins][m]||m);
+for(const i of[F,CH,RO])i['ø']=i.dim;
 const IV={'':[0,4,7],m:[0,3,7],7:[0,4,7,10],maj7:[0,4,7,11],m9:[0,3,7,14],m7:[0,3,7,10],dim:[0,3,6],dim7:[0,3,6,9],9:[0,4,7,14],sus4:[0,5,7],'7sus4':[0,5,7,10],m4:[0,3,5,7]};
 function teclado(no){
  const[,r,t,b]=UN.exec(no),ra=N.indexOf(r),v=IV[t||''].map(i=>ra+i);
@@ -431,7 +436,7 @@ function partir(f,me0){
  return o}
 let puesta='';
 function letra(){
- if(!S||$('cancion').hidden)return;const L=$('letra'),n=semi-capo,cols=S.c.map(c=>c.map(([t,s])=>[t,t=='e'?'':t=='l'?limp(s):t=='a'?renglon(limp(s),n):nom(mover(s,n))])),m=cols.map(c=>Math.max(1,...grupos(c).map(anchoG))),W=$('marco').clientWidth-6;if(W<0)return;
+ if(!S||$('cancion').hidden)return;const L=$('letra'),n=semi-capo,cols=S.c.map(c=>c.map(([t,s])=>[t,t=='e'?'':t=='l'?limp(s):t=='a'?renglon(limp(s),n):ver(mover(s,n))])),m=cols.map(c=>Math.max(1,...grupos(c).map(anchoG))),W=$('marco').clientWidth-6;if(W<0)return;
  let k=innerWidth>=800?cols.length:1,tot,w;const med=()=>{tot=k>1?m.reduce((a,b)=>a+b,0):Math.max(...m);w=W-(k-1)*34};med();if(k>1&&w/(tot*1.005)<14){k=1;med()}
  const nat=w/(tot*1.005),t=(nat<14?15.5:Math.min(20,nat))+tam*1.5,en=w/(t*1.002),mx=m.map(q=>Math.max(8,k>1?q*en/tot:en));
  $('menos').disabled=t<=12;$('mas').disabled=tam>=8;
@@ -452,7 +457,7 @@ function pintar(){
  $('capot').textContent=capo?`Con el capotraste en el traste ${capo}, tocás estos acordes (en ${kf}) y suena en ${k}.`:`${hayP&&mejor==mod(semi)&&semi?'Para que sirvan los punteos tal como están':'Si te cuesta la cejilla'}: con el capotraste en el traste ${mejor} tocás los acordes de ${N[mod(orig+semi-mejor)]+suf} y suena igual en ${k}.`;
  $('capob').textContent=capo?'Sacar el capotraste':`Usar capotraste en el ${mejor}`;$('capob').dataset.c=capo?0:mejor;
  $('hd').textContent=`Acordes en ${ins}`+(capo?` (con capotraste en el ${capo})`:'');
- const ac=[...new Set(usados.map(a=>nom(mover(a,n))))];$('diag').className=ins=='piano'?'p':'';$('diag').innerHTML=ac.map(dibujar).join('');
+ const ac=[...new Set(usados.map(a=>ver(mover(a,n))))];$('diag').className=ins=='piano'?'p':'';$('diag').innerHTML=ac.map(dibujar).join('');
  $('opc').hidden=!ac.some(a=>INS[ins].op[a]);
  $('avp').textContent=mod(n)==0?(capo?`Con el capotraste en el ${capo}, se tocan así como están.`:''):`Ojo: los punteos y los números de cuerda y traste están en el tono original (${o}) y no cambian con los botones.`;
  $('punt').hidden=!hayP||(!S.tabs.length&&mod(n)==0);$('punt').firstChild.textContent=S.tabs.length?'Punteos':'Sobre los números';
@@ -641,6 +646,6 @@ $('buscar').oninput=()=>{indice();const b=document.querySelector('.busca').getBo
 $('cuantas').textContent=CANCIONES.length+' ';misListas();indice();ruta();
 }
 </script>
-<script src="afinador.js?v=1"></script><script src="editor.js?v=4"></script>
+<script src="afinador.js?v=1"></script><script src="editor.js?v=5"></script>
 <script type="module" src="entrada.js?v=6"></script>
 </body></html>
