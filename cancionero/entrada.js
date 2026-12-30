@@ -84,6 +84,38 @@ const salir = async () => { dejarDeMirar?.(); borrarCopia(); await signOut(auth)
 $('salir1').onclick = salir; $('salir2').onclick = salir;
 
 // ---- Pantalla del profe ----
+const ENLACE = location.origin + location.pathname.replace(/index\.html$/, ''), INVITACION = `¡Hola! Te invito a mi Cancionero guitarrero, con letras, acordes y diagramas para guitarra, charango, ronroco y piano.
+
+1. Abrí este enlace: ${ENLACE}
+2. Entrá con tu cuenta de Gmail.
+3. Tocá «Pedir acceso» y mandame el aviso por WhatsApp.
+
+Cuando te apruebe, se abre solo. Si no te deja entrar desde WhatsApp, abrilo en Chrome o Safari.
+
+Prof. Ezequiel de Luis`;
+$('invita').value = INVITACION;
+const decir = (b, t) => { const v = b.dataset.t ??= b.textContent; b.textContent = t; clearTimeout(b.reloj); b.reloj = setTimeout(() => { b.textContent = v; }, 2500); };
+// Si le borraron el enlace al mensaje, se agrega al final
+const mensaje = () => { const t = $('invita').value.trim() || INVITACION; return t.includes(ENLACE) ? t : `${t}\n\n${ENLACE}`; };
+$('mandar').onclick = async () => {
+  if (navigator.share) try { return await navigator.share({ text: mensaje() }); } catch (e) { if (e.name === 'AbortError') return; }
+  window.open(`https://wa.me/?text=${encodeURIComponent(mensaje())}`, '_blank');
+};
+$('copiar').onclick = async () => {
+  try { await navigator.clipboard.writeText(mensaje()); decir($('copiar'), 'Copiado'); }
+  catch { $('invita').focus(); $('invita').select(); decir($('copiar'), 'Quedó marcado: copialo'); }
+};
+$('verqr').onclick = () => {
+  const ver = $('cajaqr').hidden; $('cajaqr').hidden = !ver; $('verqr').textContent = ver ? 'Ocultar el código QR' : 'Mostrar el código QR'; $('verqr').setAttribute('aria-expanded', ver);
+  if (ver) { $('imgqr').src = 'qr/invitacion.png'; $('cajaqr').scrollIntoView({ block: 'nearest' }); traerQr(); }
+};
+// Se trae antes de tocar «Mandar», porque el celular solo deja compartir en el mismo toque
+let archivoQr = null;
+const traerQr = async () => { try { archivoQr ??= new File([await (await fetch('qr/invitacion.png')).blob()], 'Invitacion al cancionero.png', { type: 'image/png' }); } catch { /* sin internet */ } };
+$('mandarqr').onclick = async () => {
+  if (archivoQr && navigator.canShare?.({ files: [archivoQr] })) try { return await navigator.share({ files: [archivoQr] }); } catch (e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = 'qr/invitacion.png'; a.download = 'Invitacion al cancionero.png'; a.click();
+};
 function aviso(t) { $('aviso2').hidden = !t; $('aviso2').textContent = t; }
 function panel(uid) {
   if (typeof uid === 'string') { elegido = uid; dejarDeMirar?.(); dejarDeMirar = null; }

@@ -68,6 +68,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 .lleno{background:var(--ac)!important;color:var(--bg)!important}.bot{display:grid;place-items:center;min-height:46px;border-radius:10px;border:2px solid var(--ac);color:var(--ac);font-weight:700;text-decoration:none;text-align:center}
 .chico{font-size:15px;color:var(--sua)}
 #menu{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}#menu button{border:0;background:none;color:var(--verde);padding:0 4px;text-decoration:underline}
+#invita{width:100%;box-sizing:border-box;font:400 18px/1.35 Alegreya,serif;padding:10px 12px;border:2px solid var(--lin);border-radius:10px;background:var(--bg);color:var(--ink)}.inv{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.inv button,#mandarqr{padding:0 16px}#mandar{flex:1 1 100%;font-size:20px;min-height:50px}#cajaqr img{display:block;width:min(100%,420px);height:auto;margin:8px auto;border:1px solid var(--lin);border-radius:10px}#mandarqr{display:block;margin:0 auto}
 #panel h2{font:700 24px/1.2 Alegreya,serif;color:var(--ac);margin:26px 0 4px;border-bottom:3px solid var(--lin)}
 .per{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--lin)}.per div{flex:1 1 220px;line-height:1.3;overflow-wrap:anywhere}.per button{padding:0 14px}
 .elegida{padding:12px;border:3px solid var(--ac);border-radius:10px}
@@ -82,6 +83,10 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 <button id="salir1" type="button" hidden>Usar otra cuenta</button>
 <p class="chico">Material para alumnos del Prof. Ezequiel de Luis</p></div></div>
 <main id="panel" class="in" hidden><button id="volverp" type="button" style="margin-top:14px;padding:0 14px">← Volver al cancionero</button><h1 style="margin-top:14px">Permisos</h1><p id="aviso2" hidden></p>
+<h2>Invitar</h2><p>Mandale este mensaje a quien quieras sumar. Lo podés cambiar antes de mandarlo. Nadie entra hasta que vos lo apruebes acá abajo.</p>
+<textarea id="invita" aria-label="Mensaje de invitación" rows="17"></textarea>
+<div class="inv"><button id="mandar" class="lleno" type="button">Invitar</button><button id="copiar" type="button">Copiar el mensaje</button><button id="verqr" type="button" aria-expanded="false">Mostrar el código QR</button></div>
+<div id="cajaqr" hidden><p>Mostralo en una clase o en la peña: lo escanean con la cámara y piden acceso.</p><img id="imgqr" alt="Código QR para entrar al Cancionero guitarrero" width="1080" height="1500"><button id="mandarqr" type="button">Mandar o guardar esta imagen</button></div>
 <h2>Piden acceso</h2><div id="l-pendiente"></div><h2>Pueden entrar</h2><div id="l-aprobado"></div><h2>Sin acceso</h2><div id="l-cortado"></div>
 <h2>Actualizar las canciones</h2><p>Elegí el archivo <b>canciones.json</b> con la última versión. A tus alumnos les aparece la próxima vez que abran el cancionero con internet.</p><input id="archivo" type="file" accept=".json,application/json" style="width:100%;padding:8px"></main>
 <div id="libro" hidden>
@@ -637,5 +642,5 @@ $('cuantas').textContent=CANCIONES.length+' ';misListas();indice();ruta();
 }
 </script>
 <script src="afinador.js?v=1"></script><script src="editor.js?v=4"></script>
-<script type="module" src="entrada.js?v=5"></script>
+<script type="module" src="entrada.js?v=6"></script>
 </body></html>
