@@ -121,7 +121,7 @@ main{position:relative;z-index:1}footer{position:relative;z-index:1;border-top:1
 @media(max-width:480px){#baja{flex:1 0 100%}#baja span{flex:1}.otros #orig,.otros #menos,.otros #mas,.otros .afinar,.otros #bajab,.otros #voz{padding:0 3px;font-size:15px}.otros #voz{flex:1 0 auto;min-width:0}}
 #lis{width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--ac);border-radius:16px;background:var(--bg);color:var(--ink);padding:18px}#lis::backdrop{background:#000a}#lis h2{font:700 23px/1.2 Alegreya,serif;color:var(--ac);margin:0 0 6px}
 #lis label{display:flex;gap:12px;align-items:center;min-height:48px;font-size:19px;border-bottom:1px solid var(--lin)}#lis input[type=checkbox]{min-height:0;width:24px;height:24px;accent-color:var(--ac)}#lis form{display:flex;gap:8px;margin-top:14px}#lis form input{flex:1;padding:0 12px;color:var(--ink)}#lis form button{padding:0 14px}#lis .ok{width:100%;margin-top:12px}
-.scroll{overflow-x:auto}
+.scroll{overflow-x:auto;overflow-y:hidden}#marco{overflow:visible;overflow-x:clip}
 #letra{display:flex;gap:26px 34px;margin-top:14px;font-family:"Source Sans 3",Flechas,Arial,sans-serif;font-weight:700;line-height:1.16;white-space:pre;width:max-content}
 #letra.una{flex-direction:column}#letra .h{display:inline-block}
 #letra .a{color:var(--ac)}#letra .t,#letra i{color:var(--verde);font-style:normal}#letra .e{height:.7em}
@@ -531,7 +531,8 @@ addEventListener('scroll',()=>BARRA.mueve(),{passive:true});
 $('marco').addEventListener('click',e=>{if(e.target.closest('.co')||!$('pop').hidden)return;BARRA.e.classList.contains('fuera')?BARRA.ver():BARRA.sacar()});
 ['click','focusin'].forEach(t=>BARRA.e.addEventListener(t,()=>BARRA.ver()));
 $('bajab').onclick=()=>BAJA.arrancar();$('parab').onclick=()=>BAJA.parar();$('lento').onclick=()=>BAJA.mas(-1);$('rapido').onclick=()=>BAJA.mas(1);
-let td;addEventListener('touchstart',e=>{if(!e.target.closest?.('.barra')){clearTimeout(td);BAJA.dedo=true}},{passive:true});['touchend','touchcancel'].forEach(t=>addEventListener(t,()=>{clearTimeout(td);td=setTimeout(()=>BAJA.dedo=false,700)},{passive:true}));
+// Después de soltar el dedo espera a que la letra termine de correr con el envión
+let td;const soltar=y=>{if(scrollY===y)BAJA.dedo=false;else{const q=scrollY;td=setTimeout(()=>soltar(q),120)}};addEventListener('touchstart',e=>{if(!e.target.closest?.('.barra')){clearTimeout(td);BAJA.dedo=true}},{passive:true});['touchend','touchcancel'].forEach(t=>addEventListener(t,()=>{clearTimeout(td);td=setTimeout(soltar,700)},{passive:true}));
 // ---- Mis canciones: listas propias, guardadas en cada aparato ----
 let LIS=[],desde=null,orden=-1;
 try{const l=JSON.parse(localStorage.getItem('guitarrero-listas'));if(Array.isArray(l))LIS=l.filter(q=>q&&typeof q.n=='string'&&Array.isArray(q.c))}catch(e){}
