@@ -8,7 +8,7 @@ window.Afinador = (() => {
     ronroco: { n: 'Ronroco', c: 'par', s: [{ m: 71 }, { m: 64 }, { m: 71, o: 59 }, { m: 67 }, { m: 62 }] },
     cromatico: { n: 'Cromático' }
   };
-  let A4 = 440, modo = 'guitarra', sel = 0, fija = false, d = null, $, ctx = null, flujo = null, an = null, buf = null, escucha = false, vez = 0, his = [], aguja = 0, luz = null, sordo = 0;
+  let A4 = 440, modo = 'guitarra', sel = 0, fija = false, d = null, $, ctx = null, flujo = null, an = null, buf = null, escucha = false, vez = 0, his = [], aguja = 0, meta = 0, color = 'var(--ink)', previo = 0, nivel = 0, pulso = 0, nueva = true, oida = 0, verde = false, luz = null, sordo = 0;
   try { A4 = Math.max(415, Math.min(466, +localStorage.getItem('afin_a4') || 440)); } catch (e) {}
   const nom = m => N[((m % 12) + 12) % 12], frec = m => A4 * 2 ** ((m - 69) / 12);
   const pt = (g, r) => { const a = (g - 90) * Math.PI / 180; return [(160 + r * Math.cos(a)).toFixed(1), (128 + r * Math.sin(a)).toFixed(1)]; };
@@ -62,9 +62,10 @@ window.Afinador = (() => {
   }
   const cual = () => { const I = INST[modo]; return `${sel + 1}${I.c === 'par' ? 'º par' : 'ª cuerda'}${I.s[sel].o ? ' (en octava)' : ''}`; };
   function marcar(ok) { d.querySelectorAll('.cu button').forEach((b, i) => { b.classList.toggle('on', i === sel); b.classList.toggle('ok', i === sel && !!ok); }); }
-  function mover(c, col) { aguja += (c - aguja) * .35; const [x, y] = pt(gra(aguja), 100), l = $('.agu'); l.setAttribute('x2', x); l.setAttribute('y2', y); l.setAttribute('stroke', col); }
+  // La aguja va suave hacia la nota: más despacio cuanto más cerca está, para que no tiemble
+  function mover(dt) { const z = meta - aguja; aguja += z * (1 - Math.exp(-dt / (Math.abs(z) < 4 ? 220 : 110))); const [x, y] = pt(gra(aguja), 100), l = $('.agu'); l.setAttribute('x2', x); l.setAttribute('y2', y); l.setAttribute('stroke', color); }
   function reposo() {
-    his = []; aguja = 0; mover(0, 'var(--ink)'); $('.not').style.color = ''; $('.est').textContent = ''; marcar();
+    his = []; aguja = meta = 0; color = 'var(--ink)'; nueva = true; verde = false; mover(0); $('.not').style.color = ''; $('.est').textContent = ''; marcar();
     $('.not').textContent = INST[modo].s ? nom(INST[modo].s[sel].m) : '–'; $('.cua').textContent = INST[modo].s ? cual() : 'Tocá cualquier nota';
   }
 
@@ -98,19 +99,31 @@ window.Afinador = (() => {
     if (!escucha || yo !== vez) return;
     requestAnimationFrame(() => oir(yo));
     if (performance.now() < sordo) return;
+    const t = performance.now(), dt = Math.min(100, t - previo); previo = t; mover(dt);
     an.getFloatTimeDomainData(buf);
-    const f0 = altura(buf, ctx.sampleRate); if (!f0) { his = []; return; }
-    his.push(f0); if (his.length > 5) his.shift(); if (his.length < 3) return;
-    const v = 69 + 12 * Math.log2([...his].sort((a, b) => a - b)[his.length >> 1] / A4);
+    // Recién pulsada, la cuerda suena con el ruido del dedo y algo más alta: se la deja asentar antes de mover la aguja
+    let e = 0; for (let i = buf.length - 512; i < buf.length; i++) e += buf[i] * buf[i]; e = Math.sqrt(e / 512);
+    if (e > .008 && e > nivel * 1.6 && t - pulso > 130) { pulso = t; nueva = true; }
+    nivel += (e - nivel) * (1 - Math.exp(-dt / 70));
+    if (t - pulso < 130) { his = []; return; }
+    const f0 = altura(buf, ctx.sampleRate); if (!f0) { if (t - oida > 250) { his = []; nueva = true; } return; }
+    oida = t; his.push({ t, f: f0 }); while (t - his[0].t > 200) his.shift();
+    const o = his.map(h => h.f).sort((a, b) => a - b), n = o.length;
+    if (nueva) { // primera lectura: solo cuando las últimas coinciden entre sí
+      if (n < 4 || t - his[0].t < 80) return;
+      const q = n >> 3; if (1200 * Math.log2(o[n - 1 - q] / o[q]) > 12 && t - pulso < 600) return;
+      nueva = false;
+    }
+    const v = 69 + 12 * Math.log2(o[n >> 1] / A4);
     let m = Math.round(v), lejos = false;
     if (INST[modo].s) {
       if (!fija) sel = cercana(v);
       const s = INST[modo].s[sel]; m = s.m + 12 * Math.round((v - s.m) / 12); lejos = Math.abs(v - m) > 3;
       $('.cua').textContent = lejos ? `${cual()}: ahora suena ${nom(Math.round(v))}` : cual();
     } else $('.cua').textContent = '';
-    const c = (v - m) * 100, a = Math.abs(c), col = a <= 5 ? 'light-dark(#157a3c,#3dcb75)' : a <= 15 ? 'light-dark(#9a5b00,#e3a33a)' : 'light-dark(#b3261e,#ee6b55)';
-    $('.not').textContent = nom(m); $('.not').style.color = $('.est').style.color = col; mover(c, col); marcar(a <= 5);
-    const tx = a <= 5 ? 'Afinada' : c < 0 ? 'Está baja: tensá de a poco' : 'Está alta: aflojá de a poco'; if ($('.est').textContent !== tx) $('.est').textContent = tx;
+    const c = (v - m) * 100, a = Math.abs(c); verde = a <= (verde ? 6 : 5); const col = verde ? 'light-dark(#157a3c,#3dcb75)' : a <= 15 ? 'light-dark(#9a5b00,#e3a33a)' : 'light-dark(#b3261e,#ee6b55)';
+    $('.not').textContent = nom(m); $('.not').style.color = $('.est').style.color = col; meta = Math.max(-55, Math.min(55, c)); color = col; marcar(verde);
+    const tx = verde ? 'Afinada' : c < 0 ? 'Está baja: tensá de a poco' : 'Está alta: aflojá de a poco'; if ($('.est').textContent !== tx) $('.est').textContent = tx;
   }
 
   async function encender() {
